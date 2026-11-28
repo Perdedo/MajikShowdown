@@ -112,8 +112,8 @@ public class SpellCollider : NetworkBehaviour
 
         if (OwnerSpell.coreNode.Type == SpellTypes.Explosion)
         {
-            float extraDuration = Mathf.Min(1, stats.Duration * 0.2f);
-            float roundedDuration = Mathf.Round((stats.Duration + extraDuration) * 10) / 10;
+            //float extraDuration = Mathf.Min(1, stats.Duration * 0.2f);
+            float roundedDuration = Mathf.Round((stats.Duration ) * 10) / 10;
             VFXIndex = BuffersControl.Instance.SpawnEffect(OwnerSpell.coreNode.Element, OwnerSpell.coreNode.Type, transform, Mathf.Round((stats.Size / 2)*1.1f * 10) / 10, roundedDuration);
         }
         else if (OwnerSpell.coreNode.Type == SpellTypes.Area)
