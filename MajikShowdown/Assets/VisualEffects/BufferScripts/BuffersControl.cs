@@ -84,7 +84,7 @@ public class BuffersControl : MonoBehaviour
     private IEnumerator  RemoveExplosion(float time, Elements element, int index)
     {
 
-        yield return new WaitForSeconds(0.01f + time);
+        yield return new WaitForSeconds(time + 5f);
         UnspawnEffect(element, SpellTypes.Explosion, index);
     }
 }
