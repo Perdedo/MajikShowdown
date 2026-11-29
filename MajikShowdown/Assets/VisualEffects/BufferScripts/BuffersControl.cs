@@ -64,10 +64,10 @@ public class BuffersControl : MonoBehaviour
             }
         }
 
-        if(type == SpellTypes.Explosion)
+        /*if(type == SpellTypes.Explosion)
         {
             StartCoroutine(RemoveExplosion(time, element, index));
-        }
+        }*/
         return index;
     }
     public void UnspawnEffect(Elements element, SpellTypes type, int index)
