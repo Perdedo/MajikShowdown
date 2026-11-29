@@ -3,7 +3,9 @@ using Mirror.BouncyCastle.Utilities.Encoders;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor.Experimental.GraphView;
+#endif
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -31,7 +33,7 @@ public class UICommandController : NetworkBehaviour
         }
         else
         {
-            if(GameManager.Instance.uiController != null)
+            if(GameManager.Instance.uiController != null && caster.ownedNodes.Count == caster.runtimeNodes.Count)
             {
                 GameManager.Instance.uiController.playerUI = playerUI;
                 spellInventoryUI.CreateStartingSpells();
@@ -55,7 +57,7 @@ public class UICommandController : NetworkBehaviour
 
     IEnumerator WaitOfflineSetup()
     {
-        yield return new WaitUntil(() => GameManager.Instance != null && GameManager.Instance.uiController != null);
+        yield return new WaitUntil(() => GameManager.Instance != null && GameManager.Instance.uiController != null && caster.ownedNodes.Count == caster.runtimeNodes.Count);
         GameManager.Instance.uiController.playerUI = playerUI;
         spellInventoryUI.CreateStartingSpells();
     }

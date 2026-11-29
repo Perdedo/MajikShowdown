@@ -1,6 +1,7 @@
 using Steamworks;
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.Drawing;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -32,6 +33,7 @@ public class SetGraphicsBuffer : MonoBehaviour
     VFXEventAttribute eventAttribute;
     ElementBuffers myParent;
 
+    bool newCall = false;
     public VFXNetworkAuxiliar netAux;
     void Start()
     {
@@ -79,6 +81,28 @@ public class SetGraphicsBuffer : MonoBehaviour
             }
             return index;
         }
+        else if(myType == SpellTypes.Explosion)
+        {
+            int index = instances.Count;
+            if(nullIndex.Count == 0)
+            {
+                instances.Add(place);
+                spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
+                instances[index] = null;
+            }
+            else
+            {
+                index = nullIndex.Dequeue();
+                spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
+            }
+
+            ExposedProperty newEvent = myType == SpellTypes.Explosion ? newEventExplosion : newEventArea;
+            eventAttribute.SetVector3(positionAttribute, place.position);
+            eventAttribute.SetFloat(sizeAttribute, size);
+            visualEffect.SendEvent(newEvent, eventAttribute);
+            StartCoroutine(AddArea(place, index));
+            return index;
+        }
         else
         {
             int index = instances.Count;
@@ -86,17 +110,19 @@ public class SetGraphicsBuffer : MonoBehaviour
             {
                 instances.Add(place);
                 spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
+                instances[index] = null;
+
             }
             else
             {
                 index = nullIndex.Dequeue();
-                instances[index] = place;
                 spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
             }
-
-            ExposedProperty newEvent = myType == SpellTypes.Explosion ? newEventExplosion : newEventArea;
+            ExposedProperty newEvent = newEventArea;
             eventAttribute.SetVector3(positionAttribute, place.position);
+            eventAttribute.SetFloat(sizeAttribute, size);
             visualEffect.SendEvent(newEvent, eventAttribute);
+            StartCoroutine(AddArea(place, index));
             return index;
         }
         
@@ -106,6 +132,7 @@ public class SetGraphicsBuffer : MonoBehaviour
         if (myType != SpellTypes.Explosion && myType != SpellTypes.Area)
         {
             int index = instances.Count;
+            newCall = myParent.myElement == Elements.Earth;
             if (nullIndex.Count == 0)
             {
                 instances.Add(place);
@@ -121,12 +148,13 @@ public class SetGraphicsBuffer : MonoBehaviour
             {
                 ExposedProperty newEvent = newEventArea;
                 eventAttribute.SetVector3(positionAttribute, place.position);
+                eventAttribute.SetFloat(sizeAttribute, size);
                 visualEffect.SendEvent(newEvent, eventAttribute);
 
             }
             return index;
         }
-        else
+        else if(myType == SpellTypes.Explosion)
         {
             int index = instances.Count;
             if(nullIndex.Count == 0)
@@ -141,10 +169,31 @@ public class SetGraphicsBuffer : MonoBehaviour
                 spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
             }
 
-            ExposedProperty newEvent = myType == SpellTypes.Explosion ? newEventExplosion : newEventArea;
+            ExposedProperty newEvent =  newEventExplosion;
             eventAttribute.SetVector3(positionAttribute, place.position);
             visualEffect.SendEvent(newEvent, eventAttribute);
-            Debug.Log(size);
+            return index;
+        }
+        else
+        {
+            int index = instances.Count;
+            if(nullIndex.Count == 0)
+            {
+                instances.Add(place);
+                spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
+                instances[index] = null;
+
+            }
+            else
+            {
+                index = nullIndex.Dequeue();
+                spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
+            }
+            ExposedProperty newEvent = newEventArea;
+            eventAttribute.SetVector3(positionAttribute, place.position);
+            eventAttribute.SetFloat(sizeAttribute, size);
+            visualEffect.SendEvent(newEvent, eventAttribute);
+            StartCoroutine(AddArea(place, index));
             return index;
         }
 
@@ -242,7 +291,7 @@ public class SetGraphicsBuffer : MonoBehaviour
         List<Vector4> bPoints = new List<Vector4>();
         for(int i = 0; i< spawnPoints.Count; i++)
         {
-            if (!nullIndex.Contains(i))
+            if (!nullIndex.Contains(i) && instances[i] != null)
             {
                 bPoints.Add(spawnPoints[i]);
             }
@@ -264,6 +313,11 @@ public class SetGraphicsBuffer : MonoBehaviour
             }
         }
         
+    }
+    private IEnumerator  AddArea(Transform place, int index)
+    {
+        yield return new WaitForSeconds(0.2f);
+        instances[index] = place;
     }
     private void ReleaseBuffer(ref GraphicsBuffer buffer)
     {

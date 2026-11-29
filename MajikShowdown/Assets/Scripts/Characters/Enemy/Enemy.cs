@@ -74,7 +74,8 @@ public class Enemy : CrowdCharacter
     protected Vector3 predTarget;
     protected int detectRadius;
     public float maxDistanceFromPlayer = 100, repositionRange = 20;
-
+    protected bool repositioning = false;
+    protected Vector3 reposition;
     public Animator animator;
     protected bool prevMoving = false, moving = false;
     public enum EnemyAnimState : byte { None, Attack, Jump, Land, Stop, Teleport };
@@ -83,6 +84,7 @@ public class Enemy : CrowdCharacter
     //[SyncVar (hook = "OnAnimStateChange")] public EnemyAnimState animState;
     [HideInInspector][SyncVar(hook = "ResetFlicker")] public bool damaged = false;
     [HideInInspector] public float dmgEffectProgress = 0;
+    public EnemySoundController soundController;
 
     public void ChangeColor(int oldVal, int newVal)
     {
@@ -90,7 +92,7 @@ public class Enemy : CrowdCharacter
         damaged = false;
         if (newVal >= 0)
         {
-            foreach(Material mat in mesh.materials)
+            foreach (Material mat in mesh.materials)
             {
                 mat.SetColor("_Main_Color", GameManager.Instance.hordeController.enemyElementColors[newVal].mainColor);
                 mat.SetColor("_Emission_Color", GameManager.Instance.hordeController.enemyElementColors[newVal].emissionColor);
@@ -112,7 +114,7 @@ public class Enemy : CrowdCharacter
 
     public void OfflineChangeColor(int index)
     {
-        if(colorIndex == index)
+        if (colorIndex == index)
         {
             return;
         }
@@ -121,7 +123,7 @@ public class Enemy : CrowdCharacter
         damaged = false;
         if (index >= 0)
         {
-            foreach(Material mat in mesh.materials)
+            foreach (Material mat in mesh.materials)
             {
                 mat.SetColor("_Main_Color", GameManager.Instance.trainingController.enemyElementColors[index].mainColor);
                 mat.SetColor("_Emission_Color", GameManager.Instance.trainingController.enemyElementColors[index].emissionColor);
@@ -178,6 +180,7 @@ public class Enemy : CrowdCharacter
         jumpOnCooldown = false;
         prevMoving = false;
         moving = false;
+        repositioning = false;
         //CheckFieldLocation();
     }
     public void UpdateIdWrapper(int value)
@@ -239,19 +242,45 @@ public class Enemy : CrowdCharacter
         {
             return;
         }
-        if(transparency > 0)
+        if (!repositioning)
         {
-            transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
-
-            foreach (Material mat in mesh.materials)
+            if (transparency > 0)
             {
-                mat.SetFloat("_Alpha_Threshold", transparency);
+                transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
             }
-            return;
+        }
+        else
+        {
+            if (transparency < 1)
+            {
+                transparency = Mathf.Clamp(transparency + Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
+            }
+            else
+            {
+                rb.interpolation = RigidbodyInterpolation.None;
+                rb.position = reposition;
+                transform.position = reposition;
+                ResetAllVelocities();
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                repositioning = false;
+                return;
+            }
         }
         timePred = (float)NetworkTime.time - GameManager.Instance.hordeController.lastTime;
         predTarget = GameManager.Instance.hordeController.enemiesInfo[instanceIndex].pos + GameManager.Instance.hordeController.enemiesInfo[instanceIndex].vel * timePred;
-        if((predTarget - transform.position).sqrMagnitude < 100)
+        if ((predTarget - transform.position).sqrMagnitude < 100)
         {
             transform.position = Vector3.Lerp(transform.position, predTarget, Time.deltaTime * 15);
         }
@@ -277,19 +306,20 @@ public class Enemy : CrowdCharacter
     public void ResetTransform(Vector3 spawnPos)
     {
         transparency = 1;
-        foreach(Material mat in mesh.materials)
+        foreach (Material mat in mesh.materials)
         {
             mat.SetFloat("_Alpha_Threshold", 1);
         }
         transform.position = spawnPos;
         rb.position = spawnPos;
-        transformInfo = new EnemyTransformInfo(spawnPos,(byte)transform.rotation.eulerAngles.y, Vector3.zero);
-        if(GameManager.Instance.hordeController.enemiesInfo.Count > instanceIndex)
+        transformInfo = new EnemyTransformInfo(spawnPos, (byte)transform.rotation.eulerAngles.y, Vector3.zero);
+        if (GameManager.Instance.hordeController.enemiesInfo.Count > instanceIndex)
         {
             GameManager.Instance.hordeController.enemiesInfo[instanceIndex] = transformInfo;
         }
         prevMoving = false;
         moving = false;
+        repositioning = false;
     }
 
     public virtual void EnemyUpdate()
@@ -311,15 +341,41 @@ public class Enemy : CrowdCharacter
         {
             return;
         }
-        if (transparency > 0)
+        if(!repositioning)
         {
-            transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
-
-            foreach (Material mat in mesh.materials)
+            if (transparency > 0)
             {
-                mat.SetFloat("_Alpha_Threshold", transparency);
+                transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
             }
-            return;
+        }
+        else
+        {
+            if (transparency < 1)
+            {
+                transparency = Mathf.Clamp(transparency + Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
+            }
+            else
+            {
+                rb.interpolation = RigidbodyInterpolation.None;
+                rb.position = reposition;
+                transform.position = reposition;
+                ResetAllVelocities();
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                repositioning = false;
+                return;
+            }
         }
         if (forwardCell != null)
         {
@@ -365,11 +421,11 @@ public class Enemy : CrowdCharacter
         {
             mat.SetFloat("_Alpha_Threshold", transparency);
         }
-        if(transparency >= 1)
+        if (transparency >= 1)
         {
             if (GameManager.Instance.hordeController != null)
             {
-                if(isServer)
+                if (isServer)
                 {
                     GameManager.Instance.hordeController.enemies.Remove(this);
                     GameManager.Instance.hordeController.UpdateEnemyText(GameManager.Instance.hordeController.enemies.Count);
@@ -403,7 +459,7 @@ public class Enemy : CrowdCharacter
         {
             mat.SetFloat("_Damage", dmgEffectProgress);
         }
-        if(dmgEffectProgress >= 1)
+        if (dmgEffectProgress >= 1)
         {
             damaged = false;
             dmgEffectProgress = 0;
@@ -420,7 +476,7 @@ public class Enemy : CrowdCharacter
 
     public void ResetFlicker(bool oldVal, bool newVal)
     {
-        if(newVal)
+        if (newVal)
         {
             dmgEffectProgress = 0;
         }
@@ -577,14 +633,15 @@ public class Enemy : CrowdCharacter
         }
         if (targetVector.sqrMagnitude > maxDistanceFromPlayer * maxDistanceFromPlayer)
         {
-            Vector3 reposition = CheckReposition();
+            reposition = CheckReposition();
             if (reposition != Vector3.zero)
             {
-                rb.interpolation = RigidbodyInterpolation.None;
+                repositioning = true;
+                /*rb.interpolation = RigidbodyInterpolation.None;
                 rb.position = reposition;
                 transform.position = reposition;
                 ResetAllVelocities();
-                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                rb.interpolation = RigidbodyInterpolation.Interpolate;*/
             }
         }
     }
@@ -1035,7 +1092,7 @@ public class Enemy : CrowdCharacter
         //transform.Rotate(Vector3.up, Vector3.SignedAngle(transform.forward, new Vector3(interestDirection.x, 0, interestDirection.z), Vector3.up) * Time.fixedDeltaTime * rotationSpeed);
         if (Time.frameCount % 2 == 0)
         {
-            if(targetVector.magnitude > TargetStoppingDistance)
+            if (targetVector.magnitude > TargetStoppingDistance)
             {
                 Vector3 dir = interestDirection;
                 dir.y = 0;
@@ -1586,6 +1643,51 @@ public struct EnemyCalculateDotJob : IJobParallelFor
     public void Execute(int index)
     {
         NormalDot[index] = math.dot(Res[index].normal, Vector3.up);
+    }
+}
+[BurstCompile]
+public struct EnemySoundJob : IJob
+{
+    [Unity.Collections.ReadOnly] public NativeArray<EnemyJobData> EnemyData;
+    [Unity.Collections.ReadOnly] public NativeArray<int> EnemyTypeIndices;
+    [Unity.Collections.ReadOnly] public float3 PlayerPosition;
+    public float SoundDistance;
+    public int MaxEnemies;
+    public NativeList<int> SelectedEnemyIndices;
+    public void Execute()
+    {
+        foreach (int ID in EnemyTypeIndices)
+        {
+            float distance = math.distance(EnemyData[ID].Position, PlayerPosition);
+            if (distance <= SoundDistance)
+            {
+                if (SelectedEnemyIndices.Length < MaxEnemies)
+                {
+                    SelectedEnemyIndices.Add(ID);
+                }
+                else
+                {
+                    int switchID = -1;
+                    float maxDistance = distance;
+                    for (int i = 0; i < SelectedEnemyIndices.Length; i++)
+                    {
+                        float dist = math.distance(EnemyData[SelectedEnemyIndices[i]].Position, PlayerPosition);
+                        if (maxDistance < dist)
+                        {
+                            maxDistance = dist;
+                            switchID = i;
+                        }
+                    }
+                    if (switchID > -1)
+                    {
+                        SelectedEnemyIndices[switchID] = ID;
+                    }
+                }
+            }
+        }
+
+
+
     }
 }
 public struct EnemyJobData
