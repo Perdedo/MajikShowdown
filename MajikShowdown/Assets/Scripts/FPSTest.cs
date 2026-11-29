@@ -1,30 +1,29 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 
 public class FPSTest : MonoBehaviour
 {
-    float fps;
     public TextMeshProUGUI txt;
 
-    private void Start()
-    {
-        StartCoroutine(CheckFPS());
-    }
+    private int frameCount;
+    private float elapsedTime;
 
-    IEnumerator CheckFPS()
+    private void Update()
     {
-        fps = 1f / Time.deltaTime;
-        if(txt != null)
+        frameCount++;
+        elapsedTime += Time.unscaledDeltaTime;
+
+        if (elapsedTime >= 1f)
         {
-            txt.text = "FPS: " + Mathf.Round(fps);
-        }
-        yield return new WaitForSeconds(1);
-        StartCoroutine(CheckFPS());
-    }
+            float fps = frameCount / elapsedTime;
 
-    /*private void OnGUI()
-    {
-        GUI.Label(new Rect(10,10,200,20), "FPS: " + Mathf.Round(fps));
-    }*/
+            if (txt != null)
+            {
+                txt.text = "FPS: " + Mathf.RoundToInt(fps);
+            }
+
+            frameCount = 0;
+            elapsedTime = 0f;
+        }
+    }
 }
