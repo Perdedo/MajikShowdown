@@ -294,6 +294,7 @@ public class SetGraphicsBuffer : MonoBehaviour
             if (!nullIndex.Contains(i) && instances[i] != null)
             {
                 bPoints.Add(spawnPoints[i]);
+                //Debug.Log(spawnPoints[i]);
             }
         }
         return bPoints;
@@ -308,6 +309,8 @@ public class SetGraphicsBuffer : MonoBehaviour
                 {
                     Vector4 newpos = new Vector4(instances[i].position.x,instances[i].position.y,instances[i].position.z,spawnPoints[i].w);
                     spawnPoints[i] = newpos;
+                    Debug.Log(spawnPoints[i]);
+                    Debug.Log( "Instace" + instances[i].transform.position);
                 }
   
             }
