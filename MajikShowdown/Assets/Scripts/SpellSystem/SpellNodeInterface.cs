@@ -35,7 +35,7 @@ public class SpellNodeInterface : MonoBehaviour
     private static readonly Color FavoriteColor = new Color(1f, 0.84f, 0f);
     private static readonly Color NotFavoriteColor = new Color(0.45f, 0.45f, 0.45f);
     public bool IsFavorite { get; private set; }
-
+    Material renderMat;
     void Awake()
     {
         rect = GetComponent<RectTransform>();
@@ -122,6 +122,8 @@ public class SpellNodeInterface : MonoBehaviour
                 mat.SetFloat("_IsRusty", 0);
                 break;
         }
+
+        mat.SetFloat("_IsSelected", 0);
 
         mainImage.alphaHitTestMinimumThreshold = 0.1f;
     }
@@ -477,12 +479,15 @@ public class SpellNodeInterface : MonoBehaviour
         selectionTween?.Kill();
         selectionTween = null;
 
+        renderMat = mainImage.canvasRenderer.GetMaterial();
         if (!selected)
         {
+            renderMat.SetFloat("_IsSelected", 0);
             selectedOutline.gameObject.SetActive(false);
             return;
         }
 
+        renderMat.SetFloat("_IsSelected", 1);
         selectedOutline.gameObject.SetActive(true);
         selectedOutline.color = Color.white;
         selectionTween = selectedOutline.DOColor(new Color32(75, 75, 75, 255), 0.25f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
