@@ -24,6 +24,7 @@ public class TrainingExplosiveEnemy : ExplosiveEnemy
         attacked = true;
         jumpOnCooldown = false;
         prevMoving = false;
+        moving = false;
         jumpForce = baseJumpForce;
         repositioning = false;
     }

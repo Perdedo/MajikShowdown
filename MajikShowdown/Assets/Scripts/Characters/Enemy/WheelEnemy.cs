@@ -96,6 +96,7 @@ public class WheelEnemy : Enemy
         {
             animator.SetBool("Moving", moving);
         }
+        soundController.UpdateAmbience(moving && vState == VerticalState.grounded);
         UpdateTransform();
     }
     public override void PathToTarget(FieldCell currentCell)

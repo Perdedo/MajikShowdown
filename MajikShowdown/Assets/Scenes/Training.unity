@@ -2861,8 +2861,23 @@ MonoBehaviour:
   sfxSource: {fileID: 524771703}
   menuMusic: {fileID: 8300000, guid: b1a0f3ed5430e2c49a0859612ab64630, type: 3}
   spellSFX: []
-  sfxVolumeBoostDb: 6
-  sfxFullVolumeDistance3D: 3
+  playerTakeDamage:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  playerWalkSand:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  playerWalkStone:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  damageSFXVolume: 0.4
+  sandSFXVolume: 0.2
+  stoneSFXVolume: 0.35
+  sfxVolumeBoostDb: 7.5
+  sfxFullVolumeDistance3D: 5
 --- !u!4 &524771706
 Transform:
   m_ObjectHideFlags: 0
@@ -8666,7 +8681,7 @@ MonoBehaviour:
   DyingEnemies: []
   spawnerHeight: 2
   maxEnemyCount: 500
-  maxSoundPerEnemyType: 000000000000000000000000000000000000000000000000
+  maxSoundPerEnemyType: 0a0000000a0000000a0000000a0000000a0000000a000000
   elementalChance: 5
   RayMasks:
     serializedVersion: 2
