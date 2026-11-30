@@ -326,7 +326,6 @@ public class NodeConection
             NodeConection aux = neighborNode.Interface.conections[inverseIndex];
             if (!TryConect(aux))
             {
-                //Debug.Log($"removed conection from {ownerNode.name} to {conection.ownerNode.name}");
                 ownerNode.Interface.BreakConection(index, false);
             }
             CheckConection(conection);

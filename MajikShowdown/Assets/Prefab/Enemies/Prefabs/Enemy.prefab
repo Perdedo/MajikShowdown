@@ -16,6 +16,8 @@ GameObject:
   - component: {fileID: 1795502454826879662}
   - component: {fileID: -2792097049689172728}
   - component: {fileID: -234836770253582606}
+  - component: {fileID: 546934560807740876}
+  - component: {fileID: 278642567522595610}
   m_Layer: 7
   m_Name: Enemy
   m_TagString: Untagged
@@ -184,6 +186,7 @@ MonoBehaviour:
     emissionColor1: {r: 0.7490196, g: 0.15362519, b: 0, a: 0}
   damaged: 0
   dmgEffectProgress: 0
+  soundController: {fileID: 278642567522595610}
 --- !u!114 &1432205814886390903
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -299,6 +302,134 @@ MonoBehaviour:
   network: 1
   canDie: 1
   dying: 0
+--- !u!82 &546934560807740876
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1083197047355929555}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &278642567522595610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1083197047355929555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5371bc0cc58873f4193a349ba2cb8567, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySoundController
+  enemy: {fileID: 3476412567889054396}
+  audioSource: {fileID: 546934560807740876}
+  walkClips:
+  - {fileID: 8300000, guid: 52bb409614861f34daa2942055bb5f6a, type: 3}
+  - {fileID: 8300000, guid: 7f3a1281081327a499f7c93716721a55, type: 3}
+  - {fileID: 8300000, guid: 31773a7721bd77f468c7de1aecb98e1f, type: 3}
+  walkVolume: 0.2
+  walkInterval: 0.3
+  ambienceAudioSource: {fileID: 0}
+  ambienceClip: {fileID: 0}
+  ambienceVolume: 0.5
+  teleportStartClip: {fileID: 0}
+  teleportFinishClip: {fileID: 0}
+  teleportVolume: 0.7
+  deathClips:
+  - {fileID: 8300000, guid: daf7e6faacdbc354c816603d64b89640, type: 3}
+  - {fileID: 8300000, guid: 7330a1fb9d40baf4397dfa18b991cfb0, type: 3}
+  - {fileID: 8300000, guid: 3d63b5e88198baa40a00861ac3130c30, type: 3}
+  deathVolume: 0.7
 --- !u!1 &2002080844044921225
 GameObject:
   m_ObjectHideFlags: 0

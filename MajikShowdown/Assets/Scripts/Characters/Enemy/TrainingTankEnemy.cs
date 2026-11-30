@@ -31,6 +31,7 @@ public class TrainingTankEnemy : TankEnemy
         attacked = true;
         jumpOnCooldown = false;
         prevMoving = false;
+        moving = false;
         repositioning = false;
         //CheckFieldLocation();
     }

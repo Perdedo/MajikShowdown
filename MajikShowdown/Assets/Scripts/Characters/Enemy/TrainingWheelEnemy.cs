@@ -30,6 +30,7 @@ public class TrainingWheelEnemy : WheelEnemy
         attacked = true;
         jumpOnCooldown = false;
         prevMoving = false;
+        moving = false;
         repositioning = false;
         //CheckFieldLocation();
     }
@@ -124,6 +125,7 @@ public class TrainingWheelEnemy : WheelEnemy
         {
             animator.SetBool("Moving", moving);
         }
+        soundController.UpdateAmbience(moving && vState == VerticalState.grounded);
     }
     protected override Vector3 CheckReposition()
     {

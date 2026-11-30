@@ -21,7 +21,13 @@ public class PlayerDamageHandler : CharacterDamageHandler
                 i = Resistances.Count;
             }
         }
+        float previousHealth = Health;
         Health = MathF.Max(Health - finalDamage, 0);
+
+        if (Health < previousHealth && myPlayer != null)
+        {
+            myPlayer.PlayTakeDamageSFX();
+        }
         if (Health <= 0 && canDie && !myPlayer.dead)
         {
             Die();

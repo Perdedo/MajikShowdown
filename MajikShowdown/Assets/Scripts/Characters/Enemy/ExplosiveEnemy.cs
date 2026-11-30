@@ -11,6 +11,7 @@ public class ExplosiveEnemy : Enemy
     Vector3 knockbackDir, leapDir;
     protected Timer leapTimer = new Timer(false);
     public float leapTime = 0.8f, leapSpeed = 50, leapForce = 2f, baseJumpForce = 5f;
+    public override bool IsMoving => base.IsMoving && CvState == CharVerticalState.grounded;
     public override void Initialize(float HealthMultiplier)
     {
         base.Initialize(HealthMultiplier);

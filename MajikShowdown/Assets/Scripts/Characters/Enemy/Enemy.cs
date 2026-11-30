@@ -78,6 +78,7 @@ public class Enemy : CrowdCharacter
     protected Vector3 reposition;
     public Animator animator;
     protected bool prevMoving = false, moving = false;
+    public virtual bool IsMoving => moving && vState == VerticalState.grounded && attacked && !onAttackCooldown;
     public enum EnemyAnimState : byte { None, Attack, Jump, Land, Stop, Teleport };
 
     public List<EnemyElementColors> baseColors = new List<EnemyElementColors>();
@@ -1123,7 +1124,12 @@ public class Enemy : CrowdCharacter
         {
             c.ContainedEnemies.Remove(ActiveID);
         }
+
         OccupiedCells.Clear();
+
+        if (soundController != null)
+            soundController.PlayDeathSound();
+
         base.Die();
     }
 }
