@@ -49,7 +49,7 @@ public class TutorialController : MonoBehaviour
     private bool firstTutorial = true;
     public int activeMission = 0;
     public ShopInteractable shopArea;
-
+    public bool IsPopupOpen => popupInstance != null && popupInstance.popupPanel != null && popupInstance.popupPanel.activeInHierarchy;
     private void Awake()
     {
         Instance = this;

@@ -4,6 +4,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
+public enum PlayerSFXType
+{
+    TakeDamage,
+    WalkSand,
+    WalkStone
+}
+
 [Serializable]
 public class SpellSFXElementEntry
 {
@@ -40,10 +47,26 @@ public class AudioController : MonoBehaviour
     [Header("Spell SFX")]
     public List<SpellSFXElementEntry> spellSFX = new List<SpellSFXElementEntry>();
 
+    [Header("Player SFX")]
+    public AudioClip[] playerTakeDamage = new AudioClip[3];
+    public AudioClip[] playerWalkSand = new AudioClip[3];
+    public AudioClip[] playerWalkStone = new AudioClip[3];
+
+    [Header("Player SFX Volume")]
+    [Range(0f, 1f)][SerializeField] private float damageSFXVolume = 0.7f;
+    [Range(0f, 1f)][SerializeField] private float sandSFXVolume = 0.35f;
+    [Range(0f, 1f)][SerializeField] private float stoneSFXVolume = 0.5f;
+
+    [Header("General SFX Configs")]
     [Range(3f, 12f)]
     [SerializeField] private float sfxVolumeBoostDb = 6f;
+
     [Range(3f, 15f)]
     [SerializeField] private float sfxFullVolumeDistance3D = 3f;
+
+    private int lastDamageIndex = -1;
+    private int lastSandIndex = -1;
+    private int lastStoneIndex = -1;
 
     private void Awake()
     {
@@ -52,6 +75,7 @@ public class AudioController : MonoBehaviour
             instance = this;
             DontDestroyOnLoad(gameObject);
             PreloadSpellSFX();
+            PreloadPlayerSFX();
         }
         else
         {
@@ -69,6 +93,13 @@ public class AudioController : MonoBehaviour
             PreloadClips(entry.Area);
             PreloadClips(entry.Explosion);
         }
+    }
+
+    private void PreloadPlayerSFX()
+    {
+        PreloadClips(playerTakeDamage);
+        PreloadClips(playerWalkSand);
+        PreloadClips(playerWalkStone);
     }
 
     private void PreloadClips(AudioClip[] clips)
@@ -164,5 +195,90 @@ public class AudioController : MonoBehaviour
         }
 
         source.Play();
+    }
+
+    public void PlayPlayerSFX(AudioSource source, PlayerSFXType type)
+    {
+        if (source == null) return;
+
+        AudioClip[] clips = GetPlayerSFXClips(type);
+
+        if (clips == null || clips.Length == 0) return;
+
+        List<int> validIndexes = new List<int>();
+
+        for (int i = 0; i < clips.Length; i++)
+        {
+            if (clips[i] != null) validIndexes.Add(i);
+        }
+
+        if (validIndexes.Count == 0) return;
+
+        int lastIndex = GetLastPlayerSFXIndex(type);
+
+        if (validIndexes.Count > 1)
+        {
+            validIndexes.Remove(lastIndex);
+        }
+
+        int selectedIndex = validIndexes[UnityEngine.Random.Range(0, validIndexes.Count)];
+
+        SetLastPlayerSFXIndex(type, selectedIndex);
+
+        AudioClip clip = clips[selectedIndex];
+
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 1f;
+        source.rolloffMode = AudioRolloffMode.Logarithmic;
+        source.minDistance = sfxFullVolumeDistance3D;
+        source.dopplerLevel = 0f;
+
+        if (sfxSource != null && sfxSource.outputAudioMixerGroup != null)
+        {
+            source.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        }
+        float volume = 1f;
+
+        switch (type)
+        {
+            case PlayerSFXType.TakeDamage: volume = damageSFXVolume; break;
+            case PlayerSFXType.WalkSand: volume = sandSFXVolume; break;
+            case PlayerSFXType.WalkStone: volume = stoneSFXVolume; break;
+        }
+
+        source.PlayOneShot(clip, volume);
+    }
+
+    private AudioClip[] GetPlayerSFXClips(PlayerSFXType type)
+    {
+        switch (type)
+        {
+            case PlayerSFXType.TakeDamage: return playerTakeDamage;
+            case PlayerSFXType.WalkSand: return playerWalkSand;
+            case PlayerSFXType.WalkStone: return playerWalkStone;
+            default: return null;
+        }
+    }
+
+    private int GetLastPlayerSFXIndex(PlayerSFXType type)
+    {
+        switch (type)
+        {
+            case PlayerSFXType.TakeDamage: return lastDamageIndex;
+            case PlayerSFXType.WalkSand: return lastSandIndex;
+            case PlayerSFXType.WalkStone: return lastStoneIndex;
+            default: return -1;
+        }
+    }
+
+    private void SetLastPlayerSFXIndex(PlayerSFXType type, int index)
+    {
+        switch (type)
+        {
+            case PlayerSFXType.TakeDamage: lastDamageIndex = index; break;
+            case PlayerSFXType.WalkSand: lastSandIndex = index; break;
+            case PlayerSFXType.WalkStone: lastStoneIndex = index; break;
+        }
     }
 }
