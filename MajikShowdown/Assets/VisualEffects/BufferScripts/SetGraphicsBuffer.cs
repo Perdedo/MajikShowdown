@@ -98,7 +98,8 @@ public class SetGraphicsBuffer : MonoBehaviour
 
             ExposedProperty newEvent = newEventExplosion;
             eventAttribute.SetVector3(positionAttribute, place.position);
-            eventAttribute.SetFloat(sizeAttribute, size);
+            eventAttribute.SetFloat(sizeAttribute, GetTimeSize(size).x);
+            eventAttribute.SetFloat(lifeAttribute, GetTimeSize(size).y);
             visualEffect.SendEvent(newEvent, eventAttribute);
             return index;
         }
@@ -171,6 +172,8 @@ public class SetGraphicsBuffer : MonoBehaviour
 
             ExposedProperty newEvent =  newEventExplosion;
             eventAttribute.SetVector3(positionAttribute, place.position);
+            eventAttribute.SetFloat(sizeAttribute, GetTimeSize(size).x);
+            eventAttribute.SetFloat(lifeAttribute, GetTimeSize(size).y);
             visualEffect.SendEvent(newEvent, eventAttribute);
             return index;
         }
