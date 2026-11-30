@@ -141,6 +141,7 @@ public class TrainingCasterEnemy : CasterEnemy
                 attackedPlayer = target;
                 attackTimer.Paused = false;
                 PlayAnimation(EnemyAnimState.Attack);
+                PlayEchoAttackSFX();
             }
         }
         if (warping)

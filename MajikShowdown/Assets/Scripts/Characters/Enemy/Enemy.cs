@@ -86,7 +86,7 @@ public class Enemy : CrowdCharacter
     [HideInInspector][SyncVar(hook = "ResetFlicker")] public bool damaged = false;
     [HideInInspector] public float dmgEffectProgress = 0;
     public EnemySoundController soundController;
-
+    public virtual bool HasTakeDamageSFX => GetType() != typeof(Enemy) && !(this is CasterEnemy);
     public void ChangeColor(int oldVal, int newVal)
     {
         dmgEffectProgress = 0;
@@ -865,6 +865,7 @@ public class Enemy : CrowdCharacter
                     attackedPlayer = target;
                     attackTimer.Paused = false;
                     PlayAnimation(EnemyAnimState.Attack);
+                    PlayCommonAttackSFX();
                 }
             }
             /*else
@@ -1086,6 +1087,99 @@ public class Enemy : CrowdCharacter
         }
         return closest;
     }
+
+    protected void PlayCommonAttackSFX()
+    {
+        PlayAttackSFX(0);
+    }
+
+    protected void PlayEchoAttackSFX()
+    {
+        PlayAttackSFX(1);
+    }
+
+    protected void PlayJoustAttackSFX()
+    {
+        PlayAttackSFX(2);
+    }
+
+    protected void PlayBreakerAttackStartSFX()
+    {
+        PlayAttackSFX(3);
+    }
+
+    protected void PlayBreakerAttackFinishSFX()
+    {
+        PlayAttackSFX(4);
+    }
+
+    public void PlayTakeDamageSFX()
+    {
+        if (!HasTakeDamageSFX || soundController == null)
+            return;
+
+        if (DamageHandler != null && DamageHandler.network && isServer)
+        {
+            int clipIndex = UnityEngine.Random.Range(0, 2);
+            RPCPlayTakeDamageSFX(clipIndex);
+        }
+        else
+        {
+            int clipIndex = UnityEngine.Random.Range(0, 2);
+            soundController.PlayTakeDamageSound(clipIndex);
+        }
+    }
+
+    [ClientRpc]
+    private void RPCPlayTakeDamageSFX(int clipIndex)
+    {
+        if (soundController != null)
+            soundController.PlayTakeDamageSound(clipIndex);
+    }
+
+    private void PlayAttackSFX(byte soundType)
+    {
+        if (DamageHandler != null && DamageHandler.network && NetworkServer.active)
+        {
+            RpcPlayAttackSFX(soundType);
+        }
+        else
+        {
+            PlayAttackSFXLocal(soundType);
+        }
+    }
+
+    [ClientRpc]
+    private void RpcPlayAttackSFX(byte soundType)
+    {
+        PlayAttackSFXLocal(soundType);
+    }
+
+    private void PlayAttackSFXLocal(byte soundType)
+    {
+        if (soundController == null)
+            return;
+
+        switch (soundType)
+        {
+            case 0:
+                soundController.PlayCommonAttackSound();
+                break;
+            case 1:
+                soundController.PlayEchoAttackSound();
+                break;
+            case 2:
+                soundController.PlayJoustAttackSound();
+                break;
+            case 3:
+                soundController.PlayBreakerAttackStartSound();
+                break;
+            case 4:
+                soundController.PlayBreakerAttackFinishSound();
+                break;
+        }
+    }
+
     protected override void HandleRotation()
     {
         //Vector3 lookDir = new Vector3(transform.position.x +interestDirection.normalized.x, transform.position.y, interestDirection.normalized.z + transform.position.z);

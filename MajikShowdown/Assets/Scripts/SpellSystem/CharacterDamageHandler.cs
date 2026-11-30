@@ -62,7 +62,13 @@ public class CharacterDamageHandler : NetworkBehaviour
             indicator.Initialize(finalDamage, damage.Element, transform);
         }
 
+        float previousHealth = Health;
         Health = MathF.Max(Health - finalDamage, 0);
+
+        if (Health < previousHealth && gameCharacter is Enemy enemy)
+        {
+            enemy.PlayTakeDamageSFX();
+        }
 
         if (Health <= 0 && canDie)
         {

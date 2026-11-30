@@ -113,6 +113,7 @@ public class WheelEnemy : Enemy
                     attackedPlayer = target;
                     attackTimer.Paused = false;
                     PlayAnimation(EnemyAnimState.Attack);
+                    PlayJoustAttackSFX();
                     rotationSpeed = chargeRotationSpeed;
                     chargeDir = MoveDirection;
                     Move(chargeDir, chargeSpeed);

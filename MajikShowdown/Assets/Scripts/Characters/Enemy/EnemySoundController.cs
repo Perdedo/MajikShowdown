@@ -22,6 +22,22 @@ public class EnemySoundController : MonoBehaviour
     [SerializeField] private AudioClip teleportFinishClip;
     [SerializeField, Range(0f, 1f)] private float teleportVolume = 0.7f;
 
+    [Header("Attack SFX")]
+    [SerializeField] private AudioClip[] attackClips = new AudioClip[3];
+    [SerializeField] private AudioClip[] echoAttackClips = new AudioClip[2];
+    [SerializeField] private AudioClip joustAttackClip;
+    [SerializeField] private AudioClip breakerAttackStartClip;
+    [SerializeField] private AudioClip breakerAttackFinishClip;
+
+    [SerializeField, Range(0f, 1f)] private float attackVolume = 0.7f;
+
+    private int nextAttackClipIndex;
+    private int nextEchoAttackClipIndex;
+
+    [Header("Take Damage SFX")]
+    [SerializeField] private AudioClip[] takeDamageClips = new AudioClip[2];
+    [SerializeField, Range(0f, 1f)] private float takeDamageVolume = 0.5f;
+
     [Header("Death SFX")]
     [SerializeField] private AudioClip[] deathClips = new AudioClip[3];
     [SerializeField, Range(0f, 1f)] private float deathVolume = 0.7f;
@@ -151,5 +167,65 @@ public class EnemySoundController : MonoBehaviour
 
         if (selectedClip != null)
             AudioController.instance.Play3DSFX(audioSource, selectedClip, deathVolume);
+    }
+
+    public void PlayCommonAttackSound()
+    {
+        PlayAttackClip(attackClips, ref nextAttackClipIndex);
+    }
+
+    public void PlayEchoAttackSound()
+    {
+        PlayAttackClip(echoAttackClips, ref nextEchoAttackClipIndex);
+    }
+
+    public void PlayJoustAttackSound()
+    {
+        PlayAttackClip(joustAttackClip);
+    }
+
+    public void PlayBreakerAttackStartSound()
+    {
+        PlayAttackClip(breakerAttackStartClip);
+    }
+
+    public void PlayBreakerAttackFinishSound()
+    {
+        PlayAttackClip(breakerAttackFinishClip);
+    }
+
+    private void PlayAttackClip(AudioClip[] clips, ref int nextIndex)
+    {
+        if (clips == null || clips.Length == 0)
+            return;
+
+        for (int i = 0; i < clips.Length; i++)
+        {
+            int index = (nextIndex + i) % clips.Length;
+
+            if (clips[index] != null)
+            {
+                PlayAttackClip(clips[index]);
+                nextIndex = (index + 1) % clips.Length;
+                return;
+            }
+        }
+    }
+
+    private void PlayAttackClip(AudioClip clip)
+    {
+        if (clip != null)
+            AudioController.instance.Play3DSFX(audioSource, clip, attackVolume);
+    }
+
+    public void PlayTakeDamageSound(int clipIndex)
+    {
+        if (takeDamageClips == null || clipIndex < 0 || clipIndex >= takeDamageClips.Length)
+            return;
+
+        AudioClip clip = takeDamageClips[clipIndex];
+
+        if (clip != null)
+            AudioController.instance.Play3DSFX(audioSource, clip, takeDamageVolume);
     }
 }

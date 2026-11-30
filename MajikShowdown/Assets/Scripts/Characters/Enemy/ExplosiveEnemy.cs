@@ -28,6 +28,7 @@ public class ExplosiveEnemy : Enemy
     void Explode()
     {
         exploded = true;
+        PlayBreakerAttackFinishSFX();
         GameObject inst = Instantiate(explosionVFX, transform.position, Quaternion.identity);
         if(DamageHandler.network)
         {
@@ -208,6 +209,7 @@ public class ExplosiveEnemy : Enemy
                     attackedPlayer = target;
                     attackTimer.Paused = false;
                     PlayAnimation(EnemyAnimState.Attack);
+                    PlayBreakerAttackStartSFX();
                 }
             }
         }
