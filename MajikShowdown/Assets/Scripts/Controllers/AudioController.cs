@@ -197,6 +197,26 @@ public class AudioController : MonoBehaviour
         source.Play();
     }
 
+    public void Play3DSFX(AudioSource source, AudioClip clip, float volume = 1f)
+    {
+        if (source == null || clip == null)
+            return;
+
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 1f;
+        source.rolloffMode = AudioRolloffMode.Logarithmic;
+        source.minDistance = sfxFullVolumeDistance3D;
+        source.dopplerLevel = 0f;
+
+        if (sfxSource != null && sfxSource.outputAudioMixerGroup != null)
+        {
+            source.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        }
+
+        source.PlayOneShot(clip, volume);
+    }
+
     public void PlayPlayerSFX(AudioSource source, PlayerSFXType type)
     {
         if (source == null) return;

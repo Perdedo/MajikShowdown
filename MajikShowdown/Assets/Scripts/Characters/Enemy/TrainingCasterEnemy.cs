@@ -47,6 +47,8 @@ public class TrainingCasterEnemy : CasterEnemy
         warpTimer.Paused = true;
         warpTimer.SetTimer(0); 
         repositioning = false;
+        soundController.StopAmbience();
+        soundController.PlayAmbience();
     }
 
     public override void EnemyUpdate()
@@ -151,13 +153,13 @@ public class TrainingCasterEnemy : CasterEnemy
             }
             else if (warpingIn && warpTimer.Timestamp > warpInDuration)
             {
-                //Debug.Log("Warping to position: " + WarpPos);
                 warpingIn = false;
                 rb.interpolation = RigidbodyInterpolation.None;
                 rb.position = WarpPos;
                 transform.position = WarpPos;
                 ResetAllVelocities();
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
+                PlayTeleportFinishSFX();
             }
         }
     }

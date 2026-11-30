@@ -33,6 +33,7 @@ public class CasterEnemy : Enemy
         warpingIn = false;
         warpTimer.Paused = true;
         warpTimer.SetTimer(0);
+        soundController.PlayAmbience();
     }
     protected override void AttackPlayer()
     {
@@ -43,6 +44,43 @@ public class CasterEnemy : Enemy
     {
 
     }
+
+    protected void PlayTeleportStartSFX()
+    {
+        if (NetworkServer.active)
+            RpcPlayTeleportStartSound();
+        else
+        {
+            soundController.StopAmbience();
+            soundController.PlayTeleportStartSound();
+        }
+    }
+
+    protected void PlayTeleportFinishSFX()
+    {
+        if (NetworkServer.active)
+            RpcPlayTeleportFinishSound();
+        else
+            soundController.PlayTeleportFinishSound();
+    }
+
+    [ClientRpc]
+    private void RpcPlayTeleportStartSound()
+    {
+        if (soundController != null)
+        {
+            soundController.StopAmbience();
+            soundController.PlayTeleportStartSound();
+        }
+    }
+
+    [ClientRpc]
+    private void RpcPlayTeleportFinishSound()
+    {
+        if (soundController != null)
+            soundController.PlayTeleportFinishSound();
+    }
+
     public override void EnemyUpdate()
     {
         if (FlowFieldManager.instance == null)
@@ -143,7 +181,7 @@ public class CasterEnemy : Enemy
                 warpTimer.Paused = true;
                 attackCooldownTimer.Paused = false;
             }
-            else if(warpingIn && warpTimer.Timestamp > warpInDuration)
+            else if (warpingIn && warpTimer.Timestamp > warpInDuration)
             {
                 warpingIn = false;
                 rb.interpolation = RigidbodyInterpolation.None;
@@ -151,6 +189,7 @@ public class CasterEnemy : Enemy
                 transform.position = WarpPos;
                 ResetAllVelocities();
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
+                PlayTeleportFinishSFX();
             }
         }
         UpdateTransform();
@@ -179,6 +218,7 @@ public class CasterEnemy : Enemy
                     warpingIn = true;
                     warping = true;
                     PlayAnimation(EnemyAnimState.Teleport);
+                    PlayTeleportStartSFX();
                 }
             }
                 //transform.position = WarpPos;
