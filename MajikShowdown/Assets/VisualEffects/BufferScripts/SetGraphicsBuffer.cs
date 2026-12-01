@@ -88,19 +88,19 @@ public class SetGraphicsBuffer : MonoBehaviour
             {
                 instances.Add(place);
                 spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
-                instances[index] = null;
             }
             else
             {
                 index = nullIndex.Dequeue();
+                instances[index] = place;
                 spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
             }
 
-            ExposedProperty newEvent = myType == SpellTypes.Explosion ? newEventExplosion : newEventArea;
+            ExposedProperty newEvent = newEventExplosion;
             eventAttribute.SetVector3(positionAttribute, place.position);
-            eventAttribute.SetFloat(sizeAttribute, size);
+            eventAttribute.SetFloat(sizeAttribute, GetTimeSize(size).x);
+            eventAttribute.SetFloat(lifeAttribute, GetTimeSize(size).y);
             visualEffect.SendEvent(newEvent, eventAttribute);
-            StartCoroutine(AddArea(place, index));
             return index;
         }
         else
@@ -121,6 +121,7 @@ public class SetGraphicsBuffer : MonoBehaviour
             ExposedProperty newEvent = newEventArea;
             eventAttribute.SetVector3(positionAttribute, place.position);
             eventAttribute.SetFloat(sizeAttribute, size);
+            if(GetBufferPoints().Count == 0) visualEffect.SetInt(bufferCount, 1);
             visualEffect.SendEvent(newEvent, eventAttribute);
             StartCoroutine(AddArea(place, index));
             return index;
@@ -171,6 +172,8 @@ public class SetGraphicsBuffer : MonoBehaviour
 
             ExposedProperty newEvent =  newEventExplosion;
             eventAttribute.SetVector3(positionAttribute, place.position);
+            eventAttribute.SetFloat(sizeAttribute, GetTimeSize(size).x);
+            eventAttribute.SetFloat(lifeAttribute, GetTimeSize(size).y);
             visualEffect.SendEvent(newEvent, eventAttribute);
             return index;
         }
@@ -192,6 +195,7 @@ public class SetGraphicsBuffer : MonoBehaviour
             ExposedProperty newEvent = newEventArea;
             eventAttribute.SetVector3(positionAttribute, place.position);
             eventAttribute.SetFloat(sizeAttribute, size);
+            if(GetBufferPoints().Count == 0) visualEffect.SetInt(bufferCount, 1);
             visualEffect.SendEvent(newEvent, eventAttribute);
             StartCoroutine(AddArea(place, index));
             return index;
@@ -244,8 +248,9 @@ public class SetGraphicsBuffer : MonoBehaviour
         EnsureBufferCap(ref gBuffer, bufferCapacity, STRIDE, visualEffect, bufferPoints);
         
         List<Vector4> points = GetBufferPoints();
-        gBuffer.SetData(points);
         visualEffect.SetInt(bufferCount, points.Count);
+        gBuffer.SetData(points);
+        
     }
 
     public void ClientUpdateVFXs()
@@ -254,8 +259,9 @@ public class SetGraphicsBuffer : MonoBehaviour
         EnsureBufferCap(ref gBuffer, bufferCapacity, STRIDE, visualEffect, bufferPoints);
 
         List<Vector4> points = GetBufferPoints();
-        gBuffer.SetData(points);
         visualEffect.SetInt(bufferCount, points.Count);
+        gBuffer.SetData(points);
+        
     }
     
     void OnDisable()
@@ -294,6 +300,7 @@ public class SetGraphicsBuffer : MonoBehaviour
             if (!nullIndex.Contains(i) && instances[i] != null)
             {
                 bPoints.Add(spawnPoints[i]);
+                //Debug.Log(spawnPoints[i]);
             }
         }
         return bPoints;
@@ -308,6 +315,8 @@ public class SetGraphicsBuffer : MonoBehaviour
                 {
                     Vector4 newpos = new Vector4(instances[i].position.x,instances[i].position.y,instances[i].position.z,spawnPoints[i].w);
                     spawnPoints[i] = newpos;
+                    /*Debug.Log(spawnPoints[i]);
+                    Debug.Log( "Instace" + instances[i].transform.position);*/
                 }
   
             }

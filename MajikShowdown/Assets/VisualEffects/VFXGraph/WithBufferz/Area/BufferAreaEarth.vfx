@@ -67,6 +67,7 @@ MonoBehaviour:
   - {fileID: 114350483966676333}
   - {fileID: 114350483966676340}
   - {fileID: 114350483966676361}
+  - {fileID: 114350483966676376}
   m_UIPosition: {x: 0, y: 0}
   m_UICollapsed: 1
   m_UISuperCollapsed: 0
@@ -275,7 +276,7 @@ MonoBehaviour:
       x: 724
       y: -17
       width: 1622
-      height: 1915
+      height: 1929
     contents:
     - model: {fileID: 114350483966675968}
       id: 0
@@ -344,6 +345,9 @@ MonoBehaviour:
       id: 5
       isStickyNote: 0
     - model: {fileID: 114350483966676361}
+      id: 0
+      isStickyNote: 0
+    - model: {fileID: 114350483966676376}
       id: 0
       isStickyNote: 0
   stickyNoteInfos: []
@@ -625,7 +629,7 @@ MonoBehaviour:
     linkedSlots:
     - outputSlot: {fileID: 114350483966675424}
       inputSlot: {fileID: 114350483966675984}
-    position: {x: 1560, y: 1201}
+    position: {x: 1288, y: 1365}
     expandedSlots: []
     expanded: 1
     supecollapsed: 0
@@ -856,7 +860,7 @@ MonoBehaviour:
     linkedSlots:
     - outputSlot: {fileID: 114350483966675453}
       inputSlot: {fileID: 114350483966676085}
-    position: {x: 1349, y: 1311}
+    position: {x: 1077, y: 1475}
     expandedSlots: []
     expanded: 1
     supecollapsed: 0
@@ -2051,7 +2055,7 @@ MonoBehaviour:
   m_Children:
   - {fileID: 114350483966676201}
   - {fileID: 114350483966676133}
-  m_UIPosition: {x: 1897, y: 1183}
+  m_UIPosition: {x: 1897, y: 1306}
   m_UICollapsed: 0
   m_UISuperCollapsed: 0
   m_InputSlots:
@@ -2667,7 +2671,7 @@ MonoBehaviour:
     linkedSlots:
     - outputSlot: {fileID: 114350483966676087}
       inputSlot: {fileID: 114350483966675989}
-    position: {x: 1547, y: 1269}
+    position: {x: 1275, y: 1433}
     expandedSlots: []
     expanded: 1
     supecollapsed: 0
@@ -5394,6 +5398,8 @@ MonoBehaviour:
     linkedSlots:
     - outputSlot: {fileID: 114350483966676196}
       inputSlot: {fileID: 114350483966676342}
+    - outputSlot: {fileID: 114350483966676196}
+      inputSlot: {fileID: 114350483966676380}
     position: {x: 1165, y: 1050}
     expandedSlots: []
     expanded: 1
@@ -5436,6 +5442,7 @@ MonoBehaviour:
   - {fileID: 114350483966676214}
   - {fileID: 114350483966676217}
   - {fileID: 114350483966676342}
+  - {fileID: 114350483966676380}
 --- !u!114 &114350483966676201
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7022,7 +7029,7 @@ MonoBehaviour:
   m_Parent: {fileID: 114350483966674976}
   m_Children:
   - {fileID: 114350483966676292}
-  m_UIPosition: {x: 1894, y: 1131}
+  m_UIPosition: {x: 1897, y: 1115}
   m_UICollapsed: 0
   m_UISuperCollapsed: 0
   m_InputSlots: []
@@ -7103,7 +7110,8 @@ MonoBehaviour:
       m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
         PublicKeyToken=b77a5c561934e089
   m_Direction: 0
-  m_LinkedSlots: []
+  m_LinkedSlots:
+  - {fileID: 114350483966676379}
 --- !u!114 &114350483966676294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9521,3 +9529,134 @@ MonoBehaviour:
   m_Direction: 0
   m_LinkedSlots:
   - {fileID: 114350483966676087}
+--- !u!114 &114350483966676376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e25f6e0f52a260847818fb8b116806ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.Operator.Condition
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 114350483966674976}
+  m_Children: []
+  m_UIPosition: {x: 1591, y: 1214}
+  m_UICollapsed: 0
+  m_UISuperCollapsed: 0
+  m_InputSlots:
+  - {fileID: 114350483966676380}
+  - {fileID: 114350483966676381}
+  m_OutputSlots:
+  - {fileID: 114350483966676379}
+  m_Type:
+    m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
+      PublicKeyToken=b77a5c561934e089
+  condition: 1
+--- !u!114 &114350483966676379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4c11ff25089a324daf359f4b0629b33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSlotBool
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 114350483966676379}
+  m_MasterData:
+    m_Owner: {fileID: 114350483966676376}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: False
+    m_Space: -1
+  m_Property:
+    name: o
+    m_serializedType:
+      m_SerializableType: System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 1
+  m_LinkedSlots:
+  - {fileID: 114350483966676293}
+--- !u!114 &114350483966676380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d246e354feb93041a837a9ef59437cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSlotInt
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 114350483966676380}
+  m_MasterData:
+    m_Owner: {fileID: 114350483966676376}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 0
+    m_Space: -1
+  m_Property:
+    name: left
+    m_serializedType:
+      m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 0
+  m_LinkedSlots:
+  - {fileID: 114350483966676196}
+--- !u!114 &114350483966676381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d246e354feb93041a837a9ef59437cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.VisualEffectGraph.Editor::UnityEditor.VFX.VFXSlotInt
+  m_UIIgnoredErrors: []
+  m_Parent: {fileID: 0}
+  m_Children: []
+  m_UIPosition: {x: 0, y: 0}
+  m_UICollapsed: 1
+  m_UISuperCollapsed: 0
+  m_MasterSlot: {fileID: 114350483966676381}
+  m_MasterData:
+    m_Owner: {fileID: 114350483966676376}
+    m_Value:
+      m_Type:
+        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 0
+    m_Space: -1
+  m_Property:
+    name: right
+    m_serializedType:
+      m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
+        PublicKeyToken=b77a5c561934e089
+  m_Direction: 0
+  m_LinkedSlots: []

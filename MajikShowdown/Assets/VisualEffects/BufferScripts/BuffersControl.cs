@@ -64,10 +64,10 @@ public class BuffersControl : MonoBehaviour
             }
         }
 
-        if(type == SpellTypes.Explosion)
+        /*if(type == SpellTypes.Explosion)
         {
             StartCoroutine(RemoveExplosion(time, element, index));
-        }
+        }*/
         return index;
     }
     public void UnspawnEffect(Elements element, SpellTypes type, int index)
@@ -84,7 +84,7 @@ public class BuffersControl : MonoBehaviour
     private IEnumerator  RemoveExplosion(float time, Elements element, int index)
     {
 
-        yield return new WaitForSeconds(time + 5f);
+        yield return new WaitForSeconds(time + 2f);
         UnspawnEffect(element, SpellTypes.Explosion, index);
     }
 }
