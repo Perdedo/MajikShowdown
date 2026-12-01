@@ -176,7 +176,7 @@ public class CrowdRB : NetworkBehaviour
         }*/
         worldVelocity = parentVelocity + Vector3.ClampMagnitude(localVelocity, maxVelocity) + verticalVelocity;
         Vector3 atritionVector = externalVelocity.normalized * BaseFriction;
-        if (externalVelocity.sqrMagnitude < 0.01f)
+        if (externalVelocity.sqrMagnitude <= atritionVector.sqrMagnitude)
         {
             externalVelocity = Vector3.zero;
         }
