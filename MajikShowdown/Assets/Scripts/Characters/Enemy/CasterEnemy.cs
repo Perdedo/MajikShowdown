@@ -33,6 +33,7 @@ public class CasterEnemy : Enemy
         warpingIn = false;
         warpTimer.Paused = true;
         warpTimer.SetTimer(0);
+        soundController.PlayAmbience();
     }
     protected override void AttackPlayer()
     {
@@ -43,6 +44,43 @@ public class CasterEnemy : Enemy
     {
 
     }
+
+    protected void PlayTeleportStartSFX()
+    {
+        if (NetworkServer.active)
+            RpcPlayTeleportStartSound();
+        else
+        {
+            soundController.StopAmbience();
+            soundController.PlayTeleportStartSound();
+        }
+    }
+
+    protected void PlayTeleportFinishSFX()
+    {
+        if (NetworkServer.active)
+            RpcPlayTeleportFinishSound();
+        else
+            soundController.PlayTeleportFinishSound();
+    }
+
+    [ClientRpc]
+    private void RpcPlayTeleportStartSound()
+    {
+        if (soundController != null)
+        {
+            soundController.StopAmbience();
+            soundController.PlayTeleportStartSound();
+        }
+    }
+
+    [ClientRpc]
+    private void RpcPlayTeleportFinishSound()
+    {
+        if (soundController != null)
+            soundController.PlayTeleportFinishSound();
+    }
+
     public override void EnemyUpdate()
     {
         if (FlowFieldManager.instance == null)
@@ -57,15 +95,41 @@ public class CasterEnemy : Enemy
         {
             return;
         }
-        if (transparency > 0)
+        if (!repositioning)
         {
-            transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
-
-            foreach (Material mat in mesh.materials)
+            if (transparency > 0)
             {
-                mat.SetFloat("_Alpha_Threshold", transparency);
+                transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
             }
-            return;
+        }
+        else
+        {
+            if (transparency < 1)
+            {
+                transparency = Mathf.Clamp(transparency + Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
+            }
+            else
+            {
+                rb.interpolation = RigidbodyInterpolation.None;
+                rb.position = reposition;
+                transform.position = reposition;
+                ResetAllVelocities();
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                repositioning = false;
+                return;
+            }
         }
         if (attackedPlayer != null)
         {
@@ -107,6 +171,7 @@ public class CasterEnemy : Enemy
                 attackedPlayer = target;
                 attackTimer.Paused = false;
                 PlayAnimation(EnemyAnimState.Attack);
+                PlayEchoAttackSFX();
             }
         }
         if(warping)
@@ -117,7 +182,7 @@ public class CasterEnemy : Enemy
                 warpTimer.Paused = true;
                 attackCooldownTimer.Paused = false;
             }
-            else if(warpingIn && warpTimer.Timestamp > warpInDuration)
+            else if (warpingIn && warpTimer.Timestamp > warpInDuration)
             {
                 warpingIn = false;
                 rb.interpolation = RigidbodyInterpolation.None;
@@ -125,6 +190,7 @@ public class CasterEnemy : Enemy
                 transform.position = WarpPos;
                 ResetAllVelocities();
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
+                PlayTeleportFinishSFX();
             }
         }
         UpdateTransform();
@@ -153,6 +219,7 @@ public class CasterEnemy : Enemy
                     warpingIn = true;
                     warping = true;
                     PlayAnimation(EnemyAnimState.Teleport);
+                    PlayTeleportStartSFX();
                 }
             }
                 //transform.position = WarpPos;
@@ -256,15 +323,41 @@ public class CasterEnemy : Enemy
         {
             return;
         }
-        if (transparency > 0)
+        if (!repositioning)
         {
-            transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
-
-            foreach (Material mat in mesh.materials)
+            if (transparency > 0)
             {
-                mat.SetFloat("_Alpha_Threshold", transparency);
+                transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
             }
-            return;
+        }
+        else
+        {
+            if (transparency < 1)
+            {
+                transparency = Mathf.Clamp(transparency + Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
+            }
+            else
+            {
+                rb.interpolation = RigidbodyInterpolation.None;
+                rb.position = reposition;
+                transform.position = reposition;
+                ResetAllVelocities();
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                repositioning = false;
+                return;
+            }
         }
         timePred = (float)NetworkTime.time - GameManager.Instance.hordeController.lastTime;
         predTarget = GameManager.Instance.hordeController.enemiesInfo[instanceIndex].pos + GameManager.Instance.hordeController.enemiesInfo[instanceIndex].vel * timePred;

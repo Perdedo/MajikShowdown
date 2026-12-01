@@ -934,6 +934,8 @@ public class PlayerUI : NetworkBehaviour
 
     private void HandleEscapeInput()
     {
+        if (TutorialController.Instance != null && TutorialController.Instance.IsPopupOpen) return;
+
         // 1. Close first the customization panel or trigger spell selection if they are open.
         if (customizationPanel != null && customizationPanel.activeSelf)
         {
@@ -985,6 +987,7 @@ public class PlayerUI : NetworkBehaviour
                 ClosePanel(optionsPanel);
                 return;
             }
+
             HideAnimatedPanel(pausePanel, ResumeGameplay);
             return;
         }
@@ -1008,6 +1011,7 @@ public class PlayerUI : NetworkBehaviour
         if (IsLoading()) return;
         if (myPlayer.dead) return;
         if (GameManager.Instance.hordeController != null && !GameManager.Instance.hordeController.running) return;
+        if (TutorialController.Instance != null && TutorialController.Instance.IsPopupOpen) return;
         if (TutorialController.Instance != null && !canOpenTutorialSpellPanel) return;
 
         if (spellPanel.activeSelf && !pausePanel.activeSelf)
@@ -1027,6 +1031,7 @@ public class PlayerUI : NetworkBehaviour
             {
                 GameManager.Instance.uiController.sharedUI.SetActive(false);
             }
+
             ShowAnimatedPanel(spellPanel);
             ActivateSpellsInventoryPage();
             SetGameplayInput(false);

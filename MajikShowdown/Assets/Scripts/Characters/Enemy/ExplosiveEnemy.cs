@@ -6,11 +6,12 @@ public class ExplosiveEnemy : Enemy
     public float explosionRadius = 10, knockbackStrength = 100, knockbackLift = 0.5f;
     public GameObject explosionVFX;
     public LayerMask affectedByExplosion;
-    Collider[] hits;
+    Collider[] hits = new Collider[64];
     protected bool exploded = false;
     Vector3 knockbackDir, leapDir;
     protected Timer leapTimer = new Timer(false);
     public float leapTime = 0.8f, leapSpeed = 50, leapForce = 2f, baseJumpForce = 5f;
+    public override bool IsMoving => base.IsMoving && CvState == CharVerticalState.grounded;
     public override void Initialize(float HealthMultiplier)
     {
         base.Initialize(HealthMultiplier);
@@ -27,15 +28,17 @@ public class ExplosiveEnemy : Enemy
     void Explode()
     {
         exploded = true;
+        PlayBreakerAttackFinishSFX();
         GameObject inst = Instantiate(explosionVFX, transform.position, Quaternion.identity);
         if(DamageHandler.network)
         {
             NetworkServer.Spawn(inst);
         }
         inst.GetComponent<Explosion>().Initialize(element, explosionRadius);
-        hits = Physics.OverlapSphere(transform.position, explosionRadius, affectedByExplosion);
-        foreach (Collider collider in hits)
+        int ammount = Physics.OverlapSphereNonAlloc(transform.position, explosionRadius, hits, affectedByExplosion);
+        for(int i = 0; i < ammount; i++)
         {
+            Collider collider = hits[i];
             if (collider.gameObject != this.gameObject)
             {
                 collider.gameObject.GetComponent<IGameCharacter>().DamageHandler.TakeDamage(dmgCtrl);
@@ -100,15 +103,41 @@ public class ExplosiveEnemy : Enemy
         {
             return;
         }
-        if (transparency > 0)
+        if (!repositioning)
         {
-            transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
-
-            foreach (Material mat in mesh.materials)
+            if (transparency > 0)
             {
-                mat.SetFloat("_Alpha_Threshold", transparency);
+                transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
             }
-            return;
+        }
+        else
+        {
+            if (transparency < 1)
+            {
+                transparency = Mathf.Clamp(transparency + Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
+            }
+            else
+            {
+                rb.interpolation = RigidbodyInterpolation.None;
+                rb.position = reposition;
+                transform.position = reposition;
+                ResetAllVelocities();
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                repositioning = false;
+                return;
+            }
         }
 
         if (forwardCell != null)
@@ -180,6 +209,7 @@ public class ExplosiveEnemy : Enemy
                     attackedPlayer = target;
                     attackTimer.Paused = false;
                     PlayAnimation(EnemyAnimState.Attack);
+                    PlayBreakerAttackStartSFX();
                 }
             }
         }

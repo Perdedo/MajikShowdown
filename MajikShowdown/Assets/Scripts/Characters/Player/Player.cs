@@ -32,6 +32,13 @@ public class Player : Character
     public Transform directionAnchor;
     public Transform lookAnchor;
     [System.NonSerialized] public Vector2 directionInput;
+
+    [Header("Footstep SFX")]
+    [SerializeField] private AudioSource playerSFXSource;
+    [SerializeField] private float footstepInterval = 0.45f;
+    private float footstepTimer;
+    private bool isInsideStoneSurface;
+
     [Header("Jump Input")]
     [SerializeField] protected float coyoteTime;
     [SerializeField] protected float jumpBuffering;
@@ -166,6 +173,7 @@ public class Player : Character
     private void Update()
     {
         Move(directionAnchor.forward * directionInput.y + directionAnchor.right * directionInput.x, speed);
+        UpdateFootstepSFX();
         if (dashOnCooldown)
         {
             if (gravityTimer.timer(GravityNegationTime, Time.deltaTime, false, false))
@@ -299,7 +307,6 @@ public class Player : Character
     {
         if(newVal)
         {
-            Debug.Log("Ready");
             GameManager.Instance.hordeController.CheckReadyPlayers();
         }
     }
@@ -702,4 +709,75 @@ public class Player : Character
         AddExternalVelocity(direction * strenght);
     }
 
+    private void UpdateFootstepSFX()
+    {
+        if (network && !isServer) return;
+
+        if (dead || movePaused || CvState != CharVerticalState.grounded || movingState != HorizontalState.moving)
+        {
+            footstepTimer = 0f;
+            return;
+        }
+
+        footstepTimer += Time.deltaTime;
+
+        if (footstepTimer < footstepInterval) return;
+
+        footstepTimer = 0f;
+
+        PlayerSFXType sfxType = isInsideStoneSurface ? PlayerSFXType.WalkStone : PlayerSFXType.WalkSand;
+
+        if (network)
+        {
+            RPCPlayPlayerSFX(sfxType);
+        }
+        else
+        {
+            PlayPlayerSFXLocal(sfxType);
+        }
+    }
+
+    [ClientRpc]
+    private void RPCPlayPlayerSFX(PlayerSFXType type)
+    {
+        PlayPlayerSFXLocal(type);
+    }
+
+    private void PlayPlayerSFXLocal(PlayerSFXType type)
+    {
+        if (AudioController.instance == null || playerSFXSource == null) return;
+
+        AudioController.instance.PlayPlayerSFX(playerSFXSource, type);
+    }
+
+    public void PlayTakeDamageSFX()
+    {
+        if (network)
+        {
+            if (isServer)
+            {
+                RPCPlayPlayerSFX(PlayerSFXType.TakeDamage);
+            }
+        }
+        else
+        {
+            PlayPlayerSFXLocal(PlayerSFXType.TakeDamage);
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.gameObject.layer == LayerMask.NameToLayer("StoneSurface"))
+        {
+            isInsideStoneSurface = true;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.gameObject.layer == LayerMask.NameToLayer("StoneSurface"))
+        {
+            isInsideStoneSurface = false;
+        }
+    }
 }

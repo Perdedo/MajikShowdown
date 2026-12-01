@@ -49,7 +49,7 @@ public class TutorialController : MonoBehaviour
     private bool firstTutorial = true;
     public int activeMission = 0;
     public ShopInteractable shopArea;
-
+    public bool IsPopupOpen => popupInstance != null && popupInstance.popupPanel != null && popupInstance.popupPanel.activeInHierarchy;
     private void Awake()
     {
         Instance = this;
@@ -194,7 +194,6 @@ public class TutorialMission
     public void StartMission()
     {
         isStarted = true;
-        Debug.Log("Mission Started: " + missionName);
         missionStarted.Invoke();
     }
     public void CheckCompletion()
@@ -253,6 +252,5 @@ public class TutorialMission
     {
         isCompleted = true;
         missionCompleted.Invoke();
-        Debug.Log("Mission Completed: " + missionName);
     }
 }

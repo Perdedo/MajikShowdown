@@ -35,7 +35,7 @@ public class SpellNodeInterface : MonoBehaviour
     private static readonly Color FavoriteColor = new Color(1f, 0.84f, 0f);
     private static readonly Color NotFavoriteColor = new Color(0.45f, 0.45f, 0.45f);
     public bool IsFavorite { get; private set; }
-
+    Material renderMat;
     void Awake()
     {
         rect = GetComponent<RectTransform>();
@@ -92,15 +92,38 @@ public class SpellNodeInterface : MonoBehaviour
     {
         bool inverted = Node is SpellStat stat && stat.invertNodeColors;
 
+        Material mat = new Material(mainImage.material);
+        mainImage.material = mat;
+
         if (inverted)
         {
             mainImage.sprite = invertedBackgroundSprite;
-            mainImage.color = Color.white;
+            //mainImage.color = Color.white;
+            mat.SetColor("_Color", Color.white);
         }
         else
         {
-            mainImage.color = Node.color;
+            //mainImage.color = Node.color;
+            mat.SetColor("_Color", Node.color);
         }
+
+        switch(Node.quality)
+        {
+            case SpellNode.Quality.Rusty:
+                mat.SetFloat("_IsRefined", 0);
+                mat.SetFloat("_IsRusty", 1);
+                break;
+            case SpellNode.Quality.Forged:
+                mat.SetFloat("_IsRefined", 0);
+                mat.SetFloat("_IsRusty", 0);
+                break;
+            case SpellNode.Quality.Refined:
+                mat.SetFloat("_IsRefined", 1);
+                mat.SetFloat("_IsRusty", 0);
+                break;
+        }
+
+        mat.SetFloat("_IsSelected", 0);
 
         mainImage.alphaHitTestMinimumThreshold = 0.1f;
     }
@@ -456,12 +479,15 @@ public class SpellNodeInterface : MonoBehaviour
         selectionTween?.Kill();
         selectionTween = null;
 
+        renderMat = mainImage.canvasRenderer.GetMaterial();
         if (!selected)
         {
+            renderMat.SetFloat("_IsSelected", 0);
             selectedOutline.gameObject.SetActive(false);
             return;
         }
 
+        renderMat.SetFloat("_IsSelected", 1);
         selectedOutline.gameObject.SetActive(true);
         selectedOutline.color = Color.white;
         selectionTween = selectedOutline.DOColor(new Color32(75, 75, 75, 255), 0.25f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);

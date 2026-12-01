@@ -45,7 +45,10 @@ public class TrainingCasterEnemy : CasterEnemy
         warping = false;
         warpingIn = false;
         warpTimer.Paused = true;
-        warpTimer.SetTimer(0);
+        warpTimer.SetTimer(0); 
+        repositioning = false;
+        soundController.StopAmbience();
+        soundController.PlayAmbience();
     }
 
     public override void EnemyUpdate()
@@ -62,15 +65,41 @@ public class TrainingCasterEnemy : CasterEnemy
         {
             return;
         }
-        if (transparency > 0)
+        if (!repositioning)
         {
-            transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
-
-            foreach (Material mat in mesh.materials)
+            if (transparency > 0)
             {
-                mat.SetFloat("_Alpha_Threshold", transparency);
+                transparency = Mathf.Clamp(transparency - Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
             }
-            return;
+        }
+        else
+        {
+            if (transparency < 1)
+            {
+                transparency = Mathf.Clamp(transparency + Time.deltaTime, 0, 1);
+
+                foreach (Material mat in mesh.materials)
+                {
+                    mat.SetFloat("_Alpha_Threshold", transparency);
+                }
+                return;
+            }
+            else
+            {
+                rb.interpolation = RigidbodyInterpolation.None;
+                rb.position = reposition;
+                transform.position = reposition;
+                ResetAllVelocities();
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                repositioning = false;
+                return;
+            }
         }
         if (attackedPlayer != null)
         {
@@ -112,6 +141,7 @@ public class TrainingCasterEnemy : CasterEnemy
                 attackedPlayer = target;
                 attackTimer.Paused = false;
                 PlayAnimation(EnemyAnimState.Attack);
+                PlayEchoAttackSFX();
             }
         }
         if (warping)
@@ -124,13 +154,13 @@ public class TrainingCasterEnemy : CasterEnemy
             }
             else if (warpingIn && warpTimer.Timestamp > warpInDuration)
             {
-                //Debug.Log("Warping to position: " + WarpPos);
                 warpingIn = false;
                 rb.interpolation = RigidbodyInterpolation.None;
                 rb.position = WarpPos;
                 transform.position = WarpPos;
                 ResetAllVelocities();
                 rb.interpolation = RigidbodyInterpolation.Interpolate;
+                PlayTeleportFinishSFX();
             }
         }
     }

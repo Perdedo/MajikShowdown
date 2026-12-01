@@ -56,24 +56,18 @@ public class SpellCollider : NetworkBehaviour
     public bool MarkedToDie = false;
     [SyncVar(hook = nameof(ChangeVisibility))] public bool isVisible = false;
 
-    private void Awake()
+    /*private void Awake()
     {
         if (spellSFXSource == null) spellSFXSource = GetComponent<AudioSource>();
         if (spellSFXSource == null) spellSFXSource = gameObject.AddComponent<AudioSource>();
 
         spellSFXSource.playOnAwake = false;
         spellSFXSource.spatialBlend = 1f;
-    }
+    }*/
 
     public void PlaySpellSFX(Elements element, SpellTypes type, int clipIndex)
     {
-        if (AudioController.instance == null || clipIndex < 0) return;
-
-        if (spellSFXSource == null)
-        {
-            spellSFXSource = GetComponent<AudioSource>();
-            if (spellSFXSource == null) spellSFXSource = gameObject.AddComponent<AudioSource>();
-        }
+        if (AudioController.instance == null || spellSFXSource == null || clipIndex < 0) return;
 
         AudioController.instance.PlaySpellSFX(spellSFXSource, element, type, clipIndex);
     }
