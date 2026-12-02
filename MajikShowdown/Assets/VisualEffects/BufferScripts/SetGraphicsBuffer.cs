@@ -45,7 +45,6 @@ public class SetGraphicsBuffer : MonoBehaviour
         EnsureBufferCap(ref gBuffer, bufferCapacity, STRIDE, visualEffect, bufferPoints);
         myParent = this.transform.parent.GetComponent<ElementBuffers>();
     }
-
     public void Initialize()
     {
         eventAttribute = visualEffect.CreateVFXEventAttribute();
@@ -110,20 +109,17 @@ public class SetGraphicsBuffer : MonoBehaviour
             {
                 instances.Add(place);
                 spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
-                instances[index] = null;
-
             }
             else
             {
                 index = nullIndex.Dequeue();
+                instances[index] = place;
                 spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
             }
             ExposedProperty newEvent = newEventArea;
             eventAttribute.SetVector3(positionAttribute, place.position);
             eventAttribute.SetFloat(sizeAttribute, size);
-            if(GetBufferPoints().Count == 0) visualEffect.SetInt(bufferCount, 1);
             visualEffect.SendEvent(newEvent, eventAttribute);
-            StartCoroutine(AddArea(place, index));
             return index;
         }
         
