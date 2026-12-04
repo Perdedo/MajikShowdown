@@ -161,7 +161,7 @@ public class UICommandController : NetworkBehaviour
         node.savedParent = node.transform.parent;
 
         SpellNodeInterface nodeInterface = node.GetComponent<SpellNodeInterface>();
-        nodeInterface?.SelectOnly();
+        //nodeInterface?.SelectOnly();
 
         NodeInventory inventory = node.OriginZone as NodeInventory;
 

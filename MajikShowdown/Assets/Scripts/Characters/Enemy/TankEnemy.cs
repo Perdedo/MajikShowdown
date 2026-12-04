@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class TankEnemy : Enemy
 {
+    public ParticleSystem stompParticles;
     public Transform hitPoint;
     public float hitRadius = 5, tremorRadius = 15, hitKnockbackStrength = 100, tremorKnockbackStrength = 50, knockbackLift = 0.5f;
     public int tremorDamage = 5;
@@ -18,6 +19,11 @@ public class TankEnemy : Enemy
     }
     protected override void AttackPlayer()
     {
+        stompParticles.Play();
+        if(DamageHandler.network)
+        {
+            RPCPlayParticles();
+        }
         inRadius = Physics.OverlapSphere(hitPoint.position, tremorRadius, affectedByHit);
         foreach (Collider collider in inRadius)
         {
@@ -44,6 +50,15 @@ public class TankEnemy : Enemy
                     aux.Knockback(hitDir.normalized + Vector3.up * knockbackLift * 0.5f, tremorKnockbackStrength);
                 }
             }
+        }
+    }
+
+    [ClientRpc]
+    public void RPCPlayParticles()
+    {
+        if(!isServer)
+        {
+            stompParticles.Play();
         }
     }
 }

@@ -1,5 +1,6 @@
-using UnityEngine;
 using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.UIElements;
 
 public class TrainingTankEnemy : TankEnemy
 {
@@ -144,6 +145,12 @@ public class TrainingTankEnemy : TankEnemy
             return Vector3.zero;
         }
     }
+
+    /*private void OnDrawGizmos()
+    {
+        Gizmos.DrawWireSphere(hitPoint.position, tremorRadius);
+        Gizmos.DrawSphere(hitPoint.position, hitRadius);
+    }*/
 
     /*public override void CalculateDanger()
     {
