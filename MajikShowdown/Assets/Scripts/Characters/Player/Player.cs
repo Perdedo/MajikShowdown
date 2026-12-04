@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using Unity.Mathematics;
+using Unity.VectorGraphics.Editor;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -748,7 +749,7 @@ public class Player : Character
 
     private void UpdateFootstepSFX()
     {
-        //if (network && !isLocalPlayer) return;
+        if (network && !isLocalPlayer) return;
 
         if (dead || movePaused || CvState != CharVerticalState.grounded || movingState != HorizontalState.moving)
         {
@@ -764,16 +765,27 @@ public class Player : Character
 
         PlayerSFXType sfxType = isInsideStoneSurface ? PlayerSFXType.WalkStone : PlayerSFXType.WalkSand;
 
-        /*if (network)
+        if (network)
         {
-            RPCPlayPlayerSFX(sfxType);
+            if(isServer)
+            {
+                RPCPlayPlayerSFX(sfxType);
+            }
+            else
+            {
+                CMDPlayPlayerSFX(sfxType);
+            }
         }
         else
         {
             PlayPlayerSFXLocal(sfxType);
-        }*/
+        }
+    }
 
-        PlayPlayerSFXLocal(sfxType);
+    [Command]
+    private void CMDPlayPlayerSFX(PlayerSFXType type)
+    {
+        RPCPlayPlayerSFX(type);
     }
 
     [ClientRpc]
