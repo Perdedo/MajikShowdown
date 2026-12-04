@@ -79,6 +79,7 @@ public class Enemy : CrowdCharacter
     public Animator animator;
     protected bool prevMoving = false, moving = false;
     public virtual bool IsMoving => moving && vState == VerticalState.grounded && attacked && !onAttackCooldown;
+    public bool clientIsMoving;
     public enum EnemyAnimState : byte { None, Attack, Jump, Land, Stop, Teleport };
 
     public List<EnemyElementColors> baseColors = new List<EnemyElementColors>();
@@ -302,6 +303,7 @@ public class Enemy : CrowdCharacter
         if (prevMoving != moving)
         {
             animator.SetBool("Moving", moving);
+            clientIsMoving = moving;
         }
     }
 

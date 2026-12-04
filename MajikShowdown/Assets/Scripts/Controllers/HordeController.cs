@@ -250,7 +250,7 @@ public class HordeController : NetworkBehaviour
                 {
                     foreach (Enemy e in StartClientEnemySoundJob())
                     {
-                        e.soundController.PlayEnemySounds();
+                        e.soundController.PlayClientEnemySounds();
                     }
                 }
                 if (DyingEnemies.Count > 0)

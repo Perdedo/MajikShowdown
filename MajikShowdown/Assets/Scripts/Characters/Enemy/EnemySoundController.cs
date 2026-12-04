@@ -58,6 +58,18 @@ public class EnemySoundController : MonoBehaviour
         nextWalkTime = Time.time + walkInterval;
     }
 
+    public void PlayClientEnemySounds()
+    {
+        if (!enemy.clientIsMoving || walkClips == null || walkClips.Length == 0)
+            return;
+
+        if (Time.time < nextWalkTime)
+            return;
+
+        PlayRandomWalkSound();
+        nextWalkTime = Time.time + walkInterval;
+    }
+
     private void PlayRandomWalkSound()
     {
         int validClipCount = 0;
