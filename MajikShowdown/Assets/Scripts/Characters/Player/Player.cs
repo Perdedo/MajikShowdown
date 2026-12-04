@@ -356,6 +356,7 @@ public class Player : Character
         {
             animator.ResetTrigger("Land");
             animator.ResetTrigger("InAir");
+            animator.ResetTrigger("Jump");
             animator.SetTrigger("Land");
         }
     }
@@ -440,6 +441,7 @@ public class Player : Character
         if(trigger == "Land")
         {
             animator.ResetTrigger("InAir");
+            animator.ResetTrigger("Jump");
         }
         animator.ResetTrigger(trigger);
         animator.SetTrigger(trigger);
