@@ -530,7 +530,7 @@ public class HordeController : NetworkBehaviour
     List<Enemy> StartClientEnemySoundJob()
     {
         List<Enemy> selectedEnemies = new List<Enemy>();
-        NativeArray<EnemyJobData> enemiesInfo = new NativeArray<EnemyJobData>(UsedEnemies.Count, Allocator.TempJob);
+        NativeArray<EnemyJobData> enemiesInfo = new NativeArray<EnemyJobData>(clientEnemies.Length, Allocator.TempJob);
         for (int i = 0; i < clientEnemies.Length; i++)
         {
             if (clientEnemies[i] != null && clientEnemies[i].gameObject.activeSelf)
