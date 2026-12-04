@@ -87,6 +87,18 @@ public class HordeController : NetworkBehaviour
             UpdateEnemyText(0);
         }
     }
+
+    public override void OnStartClient()
+    {
+        if(!isServer)
+        {
+            clientEnemiesByType.Clear();
+            for (int i = 0; i < baseEnemyChances.Count; i++)
+            {
+                clientEnemiesByType.Add(new HashSet<Enemy>());
+            }
+        }
+    }
     private void OnDestroy()
     {
         if (JobDirectionData.IsCreated)
