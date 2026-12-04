@@ -47,6 +47,7 @@ public class Player : Character
     [SerializeField] protected float DashForce;
     [SerializeField] protected float DashCooldown;
     [SerializeField] protected float GravityNegationTime;
+    [SerializeField] protected float DashAnimDuration = 0.567f;
     Timer dashTimer = new Timer(false), gravityTimer = new Timer(false);
     [HideInInspector] public bool dashOnCooldown;
 
@@ -86,6 +87,8 @@ public class Player : Character
     public int TargetCellID;
 
     public List<AllyCardUI> myCards = new List<AllyCardUI>();
+
+    public GameObject footstepDust;
     //public PlayerData data;
 
     [Serializable]
@@ -185,6 +188,10 @@ public class Player : Character
                 dashOnCooldown = false;
                 gravityPaused = false;
                 gravityTimer.SetTimer(0);
+            }
+            else if(CvState == CharVerticalState.grounded && !footstepDust.activeSelf && dashTimer.Timestamp >= DashAnimDuration)
+            {
+                footstepDust.SetActive(true);
             }
         }
         if(isLocalPlayer || !network)
@@ -343,6 +350,7 @@ public class Player : Character
         {
             animator.ResetTrigger("Jump");
             animator.SetTrigger("Jump");
+            footstepDust.SetActive(false);
         }
     }
 
@@ -358,6 +366,7 @@ public class Player : Character
             animator.ResetTrigger("InAir");
             animator.ResetTrigger("Jump");
             animator.SetTrigger("Land");
+            footstepDust.SetActive(true);
         }
     }
 
@@ -371,6 +380,7 @@ public class Player : Character
         {
             animator.ResetTrigger("InAir");
             animator.SetTrigger("InAir");
+            footstepDust.SetActive(false);
         }
     }
 
@@ -398,6 +408,7 @@ public class Player : Character
         {
             animator.ResetTrigger("Dash");
             animator.SetTrigger("Dash");
+            footstepDust.SetActive(false);
         }
     }
 
@@ -441,9 +452,14 @@ public class Player : Character
         if(trigger == "Land")
         {
             animator.ResetTrigger("InAir");
-            animator.ResetTrigger("Jump");
+            animator.ResetTrigger("Jump"); 
+            footstepDust.SetActive(true);
         }
-        animator.ResetTrigger(trigger);
+        else if (trigger == "Jump" || trigger == "Dash" || trigger == "InAir")
+        {
+            footstepDust.SetActive(false);
+        }
+            animator.ResetTrigger(trigger);
         animator.SetTrigger(trigger);
     }
 
