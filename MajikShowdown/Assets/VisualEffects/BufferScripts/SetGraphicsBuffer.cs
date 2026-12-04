@@ -129,7 +129,6 @@ public class SetGraphicsBuffer : MonoBehaviour
         if (myType != SpellTypes.Explosion && myType != SpellTypes.Area)
         {
             int index = instances.Count;
-            newCall = myParent.myElement == Elements.Earth;
             if (nullIndex.Count == 0)
             {
                 instances.Add(place);
@@ -141,32 +140,31 @@ public class SetGraphicsBuffer : MonoBehaviour
                 instances[index] = place;
                 spawnPoints[index] = new Vector4(place.position.x, place.position.y, place.position.z, size);
             }
-            if(myParent.myElement == Elements.Earth)
+            if (myParent.myElement == Elements.Earth)
             {
                 ExposedProperty newEvent = newEventArea;
                 eventAttribute.SetVector3(positionAttribute, place.position);
-                eventAttribute.SetFloat(sizeAttribute, size);
                 visualEffect.SendEvent(newEvent, eventAttribute);
 
             }
             return index;
         }
-        else if(myType == SpellTypes.Explosion)
+        else if (myType == SpellTypes.Explosion)
         {
             int index = instances.Count;
-            if(nullIndex.Count == 0)
+            if (nullIndex.Count == 0)
             {
                 instances.Add(place);
-                spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
+                spawnPoints.Add(new Vector4(place.position.x, place.position.y, place.position.z, size));
             }
             else
             {
                 index = nullIndex.Dequeue();
                 instances[index] = place;
-                spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
+                spawnPoints[index] = new Vector4(place.position.x, place.position.y, place.position.z, size);
             }
 
-            ExposedProperty newEvent =  newEventExplosion;
+            ExposedProperty newEvent = newEventExplosion;
             eventAttribute.SetVector3(positionAttribute, place.position);
             eventAttribute.SetFloat(sizeAttribute, GetTimeSize(size).x);
             eventAttribute.SetFloat(lifeAttribute, GetTimeSize(size).y);
@@ -176,24 +174,21 @@ public class SetGraphicsBuffer : MonoBehaviour
         else
         {
             int index = instances.Count;
-            if(nullIndex.Count == 0)
+            if (nullIndex.Count == 0)
             {
                 instances.Add(place);
-                spawnPoints.Add(new Vector4(place.position.x,place.position.y,place.position.z,size));
-                instances[index] = null;
-
+                spawnPoints.Add(new Vector4(place.position.x, place.position.y, place.position.z, size));
             }
             else
             {
                 index = nullIndex.Dequeue();
-                spawnPoints[index] = new Vector4(place.position.x,place.position.y,place.position.z,size);
+                instances[index] = place;
+                spawnPoints[index] = new Vector4(place.position.x, place.position.y, place.position.z, size);
             }
             ExposedProperty newEvent = newEventArea;
             eventAttribute.SetVector3(positionAttribute, place.position);
             eventAttribute.SetFloat(sizeAttribute, size);
-            if(GetBufferPoints().Count == 0) visualEffect.SetInt(bufferCount, 1);
             visualEffect.SendEvent(newEvent, eventAttribute);
-            StartCoroutine(AddArea(place, index));
             return index;
         }
 
