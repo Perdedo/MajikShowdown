@@ -108,7 +108,7 @@ public class HordeController : NetworkBehaviour
     }
     public void UpdateEnemyActiveID()
     {
-        if (!isServer) return;
+        //if (!isServer) return;
         for (int i = 0; i < UsedEnemies.Count; i++)
         {
             UsedEnemies[i].UpdateIdWrapper(i);
