@@ -86,19 +86,6 @@ public class HordeController : NetworkBehaviour
             UpdateEnemyText(0);
         }
     }
-
-    public override void OnStartClient()
-    {
-        if(!isServer)
-        {
-            usedEnemiesByType.Clear();
-            DyingEnemies.Clear();
-            for (int i = 0; i < baseEnemyChances.Count; i++)
-            {
-                usedEnemiesByType.Add(new HashSet<Enemy>());
-            }
-        }
-    }
     private void OnDestroy()
     {
         if (JobDirectionData.IsCreated)
@@ -108,7 +95,7 @@ public class HordeController : NetworkBehaviour
     }
     public void UpdateEnemyActiveID()
     {
-        //if (!isServer) return;
+        if (!isServer) return;
         for (int i = 0; i < UsedEnemies.Count; i++)
         {
             UsedEnemies[i].UpdateIdWrapper(i);
@@ -238,20 +225,12 @@ public class HordeController : NetworkBehaviour
                             {
                                 e.Reposition();
                             }
-
                         }
 
                         if (e.damaged)
                         {
                             e.Flicker();
                         }
-                    }
-                }
-                if(aux)
-                {
-                    foreach (Enemy e in StartEnemySoundJob())
-                    {
-                        e.soundController.PlayEnemySounds();
                     }
                 }
                 if (DyingEnemies.Count > 0)
