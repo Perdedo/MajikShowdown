@@ -159,7 +159,7 @@ public class EnemySpawner : NetworkBehaviour
                                         }
                                     }
                                     auxEnemy = aux.GetComponent<Enemy>();
-                                    auxEnemy.ResetTransform(auxPos);
+                                    auxEnemy.ResetTransform(auxPos, enemies[i].typeIndex);
                                     if(controller.DyingEnemies.Contains(auxEnemy))
                                     {
                                         controller.DyingEnemies.Remove(auxEnemy);
@@ -170,7 +170,7 @@ public class EnemySpawner : NetworkBehaviour
                                         mat.SetFloat("_Alpha_Threshold", 1);
                                     }
                                     aux.SetActive(true);
-                                    ActivateEnemy(aux, auxPos);
+                                    ActivateEnemy(aux, auxPos, enemies[i].typeIndex);
                                     break;
                                 }
                             }
@@ -322,9 +322,9 @@ public class EnemySpawner : NetworkBehaviour
     }
 
     [ClientRpc]
-    public void ActivateEnemy(GameObject obj, Vector3 pos)
+    public void ActivateEnemy(GameObject obj, Vector3 pos, int enemyInd)
     {
-        obj.GetComponent<Enemy>().ResetTransform(pos);
+        obj.GetComponent<Enemy>().ResetTransform(pos, enemyInd);
         obj.SetActive(true);
     }
 

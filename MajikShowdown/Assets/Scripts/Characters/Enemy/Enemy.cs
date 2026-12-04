@@ -304,8 +304,14 @@ public class Enemy : CrowdCharacter
         }
     }
 
-    public void ResetTransform(Vector3 spawnPos)
+    public void ResetTransform(Vector3 spawnPos, int enemyInd)
     {
+        if(!isServer)
+        {
+            GameManager.Instance.hordeController.UsedEnemies.Add(this);
+            DamageHandler.enemyIndex = enemyInd;
+            GameManager.Instance.hordeController.usedEnemiesByType[enemyInd].Add(this);
+        }
         transparency = 1;
         foreach (Material mat in mesh.materials)
         {
@@ -438,6 +444,11 @@ public class Enemy : CrowdCharacter
                     GameManager.Instance.hordeController.UsedEnemies.Remove(this);
                     UpdateIdWrapper(-1);
                     GameManager.Instance.hordeController.UpdateEnemyActiveID();
+                }
+                else
+                {
+                    GameManager.Instance.hordeController.usedEnemiesByType[DamageHandler.enemyIndex].Remove(this);
+                    GameManager.Instance.hordeController.UsedEnemies.Remove(this);
                 }
                 GameManager.Instance.hordeController.DyingEnemies.Remove(this);
             }
