@@ -748,7 +748,7 @@ public class Player : Character
 
     private void UpdateFootstepSFX()
     {
-        if (network && !isServer) return;
+        //if (network && !isLocalPlayer) return;
 
         if (dead || movePaused || CvState != CharVerticalState.grounded || movingState != HorizontalState.moving)
         {
@@ -764,14 +764,16 @@ public class Player : Character
 
         PlayerSFXType sfxType = isInsideStoneSurface ? PlayerSFXType.WalkStone : PlayerSFXType.WalkSand;
 
-        if (network)
+        /*if (network)
         {
             RPCPlayPlayerSFX(sfxType);
         }
         else
         {
             PlayPlayerSFXLocal(sfxType);
-        }
+        }*/
+
+        PlayPlayerSFXLocal(sfxType);
     }
 
     [ClientRpc]
