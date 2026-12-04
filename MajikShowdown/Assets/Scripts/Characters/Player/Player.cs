@@ -359,6 +359,19 @@ public class Player : Character
         }
     }
 
+    public void FallAnim()
+    {
+        if (network)
+        {
+            CMDAnimTrigger("InAir");
+        }
+        else
+        {
+            animator.ResetTrigger("InAir");
+            animator.SetTrigger("InAir");
+        }
+    }
+
     public void CastAnim()
     {
         if (network)
