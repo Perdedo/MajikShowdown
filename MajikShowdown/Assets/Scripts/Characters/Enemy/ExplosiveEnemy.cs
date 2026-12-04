@@ -76,14 +76,6 @@ public class ExplosiveEnemy : Enemy
                 UpdateIdWrapper(-1);
                 GameManager.Instance.hordeController.UpdateEnemyActiveID();
             }
-            else
-            {
-                GameManager.Instance.hordeController.usedEnemiesByType[DamageHandler.enemyIndex].Remove(this);
-                GameManager.Instance.hordeController.UsedEnemies.Remove(this);
-                UpdateIdWrapper(-1);
-                GameManager.Instance.hordeController.UpdateEnemyActiveID();
-            }
-
             GameManager.Instance.hordeController.DyingEnemies.Remove(this);
         }
         else if (GameManager.Instance.trainingController != null)

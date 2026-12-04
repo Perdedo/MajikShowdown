@@ -37,6 +37,7 @@ public class HordeController : NetworkBehaviour
     [HideInInspector] public List<EnemyTransformInfo> enemiesInfo = new List<EnemyTransformInfo>();
     [HideInInspector] public List<List<Enemy>> enemiesByType = new List<List<Enemy>>();
     [HideInInspector] public List<HashSet<Enemy>> usedEnemiesByType = new List<HashSet<Enemy>>();
+    [HideInInspector] public List<HashSet<Enemy>> clientEnemiesByType = new List<HashSet<Enemy>>();
     [HideInInspector] public List<GameObject> spawners = new List<GameObject>();
     [HideInInspector] public HashSet<GameObject> usedSpawners = new HashSet<GameObject>();
     [HideInInspector][SyncVar] public bool running = false;
@@ -231,6 +232,13 @@ public class HordeController : NetworkBehaviour
                         {
                             e.Flicker();
                         }
+                    }
+                }
+                if(aux)
+                {
+                    foreach (Enemy e in StartClientEnemySoundJob())
+                    {
+                        e.soundController.PlayEnemySounds();
                     }
                 }
                 if (DyingEnemies.Count > 0)
@@ -510,6 +518,65 @@ public class HordeController : NetworkBehaviour
             foreach(int id in soundJob.SelectedEnemyIndices)
             {
                 selectedEnemies.Add(UsedEnemies[id]);
+            }
+            enemyTypeIndices.Dispose();
+            soundJob.SelectedEnemyIndices.Dispose();
+            
+        }
+        enemiesInfo.Dispose();
+        return selectedEnemies;
+    }
+
+    List<Enemy> StartClientEnemySoundJob()
+    {
+        List<Enemy> selectedEnemies = new List<Enemy>();
+        NativeArray<EnemyJobData> enemiesInfo = new NativeArray<EnemyJobData>(UsedEnemies.Count, Allocator.TempJob);
+        for (int i = 0; i < clientEnemies.Length; i++)
+        {
+            if (clientEnemies[i] != null && clientEnemies[i].gameObject.activeSelf)
+            {
+                enemiesInfo[i] = new EnemyJobData()
+                {
+                    Position = clientEnemies[i].transform.position,
+                };
+            }
+        }
+        float3 playerPos = float3.zero;
+        foreach(Player p in GameManager.Instance.Players)
+        {
+            if (p.isLocalPlayer)
+            {
+                playerPos = p.transform.position;
+                break;
+            }
+        }
+        for(int i = 0; i < clientEnemiesByType.Count; i++)
+        {
+            HashSet<Enemy> hash = clientEnemiesByType[i];
+            NativeArray<int> enemyTypeIndices = new NativeArray<int>(hash.Count, Allocator.TempJob);
+            int index = 0;
+            foreach(Enemy e in hash)
+            {
+                if (e != null && e.gameObject.activeSelf)
+                {
+                    enemyTypeIndices[index] = e.instanceIndex;
+                    index++;
+                }
+            }
+            EnemySoundJob soundJob = new EnemySoundJob()
+            {
+                PlayerPosition = playerPos,
+                SoundDistance = 35,
+                MaxEnemies = maxSoundPerEnemyType[i],
+                EnemyTypeIndices = enemyTypeIndices,
+                EnemyData = enemiesInfo,
+                SelectedEnemyIndices = new NativeList<int>(Allocator.TempJob)
+            };
+            JobHandle handle = soundJob.Schedule();
+            handle.Complete();
+            foreach(int id in soundJob.SelectedEnemyIndices)
+            {
+                selectedEnemies.Add(clientEnemies[id]);
             }
             enemyTypeIndices.Dispose();
             soundJob.SelectedEnemyIndices.Dispose();

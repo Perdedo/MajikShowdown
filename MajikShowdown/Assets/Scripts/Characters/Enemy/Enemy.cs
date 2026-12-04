@@ -150,6 +150,7 @@ public class Enemy : CrowdCharacter
         {
             GameManager.Instance.hordeController.clientEnemies[newVal] = this;
             DamageHandler.gameCharacter = this;
+            GameManager.Instance.hordeController.clientEnemiesByType[DamageHandler.enemyIndex].Add(this);
         }
     }
 
