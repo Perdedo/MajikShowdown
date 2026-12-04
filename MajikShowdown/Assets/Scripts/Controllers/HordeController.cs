@@ -225,12 +225,20 @@ public class HordeController : NetworkBehaviour
                             {
                                 e.Reposition();
                             }
+
                         }
 
                         if (e.damaged)
                         {
                             e.Flicker();
                         }
+                    }
+                }
+                if(aux)
+                {
+                    foreach (Enemy e in StartEnemySoundJob())
+                    {
+                        e.soundController.PlayEnemySounds();
                     }
                 }
                 if (DyingEnemies.Count > 0)
