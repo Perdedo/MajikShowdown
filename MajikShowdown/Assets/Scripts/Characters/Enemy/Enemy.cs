@@ -311,6 +311,7 @@ public class Enemy : CrowdCharacter
             GameManager.Instance.hordeController.UsedEnemies.Add(this);
             DamageHandler.enemyIndex = enemyInd;
             GameManager.Instance.hordeController.usedEnemiesByType[enemyInd].Add(this);
+            GameManager.Instance.hordeController.UpdateEnemyActiveID();
         }
         transparency = 1;
         foreach (Material mat in mesh.materials)
