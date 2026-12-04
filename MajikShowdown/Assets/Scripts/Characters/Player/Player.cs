@@ -355,6 +355,7 @@ public class Player : Character
         else
         {
             animator.ResetTrigger("Land");
+            animator.ResetTrigger("InAir");
             animator.SetTrigger("Land");
         }
     }
@@ -376,7 +377,8 @@ public class Player : Character
     {
         if (network)
         {
-            CMDAnimTrigger("Casting");
+            RPCAnimTrigger("Casting");
+            //CMDAnimTrigger("Casting");
         }
         else
         {
@@ -435,6 +437,10 @@ public class Player : Character
     [ClientRpc]
     public void RPCAnimTrigger(string trigger)
     {
+        if(trigger == "Land")
+        {
+            animator.ResetTrigger("InAir");
+        }
         animator.ResetTrigger(trigger);
         animator.SetTrigger(trigger);
     }
