@@ -185,7 +185,7 @@ public class SpellCollider : NetworkBehaviour
         Expand();
 
         LifeTime += Time.deltaTime;
-        if (OwnerSpell.coreNode.trajectory == null || OwnerSpell.coreNode.trajectory.trajectoryType != SpellTrajectory.TrajectoryType.Boomerang)
+        if (OwnerSpell.coreNode.trajectory == null || OwnerSpell.coreNode.trajectory.trajectoryType != SpellTrajectory.TrajectoryType.Boomerang || OwnerSpell.coreNode.Type == SpellTypes.Explosion)
         {
             if (LifeTime >= stats.Duration)
             {
