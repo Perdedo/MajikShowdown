@@ -119,6 +119,7 @@ Transform:
   - {fileID: 324151425725254582}
   - {fileID: 6325397898553736893}
   - {fileID: 888305329950152297}
+  - {fileID: 4871616042449677915}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2796148959073501844
@@ -200,6 +201,55 @@ MonoBehaviour:
   m_SerializedVersion: 0
   m_Size: {x: 9.736565, y: 10.097104, z: 6.9487925}
   m_Center: {x: -2.8682823, y: -2.548554, z: 0.7729192}
+  m_Area: 1
+  m_AffectedAgents: ffffffff
+--- !u!1 &5949215512390611875
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4871616042449677915}
+  - component: {fileID: 5582120959511555820}
+  m_Layer: 0
+  m_Name: CliffRampNavColldders (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4871616042449677915
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5949215512390611875}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.007720346, y: 0.46454725, z: 0.0024831716, w: 0.8855112}
+  m_LocalPosition: {x: -15.25, y: -0.37, z: 8.67}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3835461592603256837}
+  m_LocalEulerAnglesHint: {x: -0.916, y: 55.365, z: -0.159}
+--- !u!114 &5582120959511555820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5949215512390611875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
+  m_SerializedVersion: 0
+  m_Size: {x: 9.210808, y: 6.142456, z: 5.1308746}
+  m_Center: {x: -0.35992908, y: 2.5712285, z: -0.5654384}
   m_Area: 1
   m_AffectedAgents: ffffffff
 --- !u!1 &8705461182058023235
