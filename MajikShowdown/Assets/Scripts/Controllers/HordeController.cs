@@ -608,6 +608,7 @@ public class HordeController : NetworkBehaviour
     [Server]
     public void StartPause()
     {
+        RPCPlayMusic(MusicType.Intermission);
         xray.SetActive(false);
         XRayOff();
         pauseStartTime = Time.time;
@@ -620,7 +621,7 @@ public class HordeController : NetworkBehaviour
                 p.GetComponent<PlayerDamageHandler>().Respawn();
             }
             p.SetReadyImageVisibility(true);
-            foreach(AllyCardUI card in p.myCards)
+            foreach (AllyCardUI card in p.myCards)
             {
                 card.SetReadyVisibility(card.id.connectionToClient, true);
             }
@@ -640,9 +641,19 @@ public class HordeController : NetworkBehaviour
         xray.SetActive(false);
     }
 
+    [ClientRpc]
+    private void RPCPlayMusic(MusicType musicType)
+    {
+        if (AudioController.instance != null)
+        {
+            AudioController.instance.PlayMusic(musicType);
+        }
+    }
+
     [Server]
     public void StartHorde()
     {
+        RPCPlayMusic(MusicType.Round);
         foreach (Player p in GameManager.Instance.Players)
         {
             if (p.dead)
@@ -898,6 +909,10 @@ public class HordeController : NetworkBehaviour
     [ClientRpc]
     public void Victory()
     {
+        if (AudioController.instance != null)
+        {
+            AudioController.instance.PlayMusic(MusicType.Menu);
+        }
         GameManager.Instance.uiController.sharedUI.SetActive(false);
         GameManager.Instance.uiController.playerUI.pausePanel.SetActive(false);
         GameManager.Instance.uiController.playerUI.spellPanel.SetActive(false);
@@ -931,6 +946,10 @@ public class HordeController : NetworkBehaviour
     [ClientRpc]
     public void Defeat()
     {
+        if (AudioController.instance != null)
+        {
+            AudioController.instance.PlayMusic(MusicType.Menu);
+        }
         GameManager.Instance.uiController.sharedUI.SetActive(false);
         GameManager.Instance.uiController.playerUI.pausePanel.SetActive(false);
         GameManager.Instance.uiController.playerUI.spellPanel.SetActive(false);

@@ -1,24 +1,56 @@
-using System.Collections.Generic;
-using UnityEngine;
+using System;
 using System.IO;
+using UnityEngine;
 
 public class SaveManager : MonoBehaviour
 {
+    private static string ConfigPath => Path.Combine(Application.persistentDataPath, "configSave.json");
+
     public static void SaveConfig(ConfigData data)
     {
-        string s = JsonUtility.ToJson(data);
-        File.WriteAllText(Application.persistentDataPath + "/configSave.json", s);
+        if (data == null)
+        {
+            return;
+        }
+        try
+        {
+            string json = JsonUtility.ToJson(data, true);
+            File.WriteAllText(ConfigPath, json);
+        }
+        catch (Exception e)
+        {
+            return;
+        }
     }
 
     public static ConfigData LoadConfig(ref bool success)
     {
-        string path = Application.persistentDataPath + "/configSave.json";
-        if (!File.Exists(path))
+        success = false;
+        if (!File.Exists(ConfigPath))
         {
-            success = false;
             return new ConfigData(0, 0, 0, 0f, -15f, -15f, false);
         }
-        string s = File.ReadAllText(path);
-        return JsonUtility.FromJson<ConfigData>(s);
+        try
+        {
+            string json = File.ReadAllText(ConfigPath);
+            ConfigData loadedData = JsonUtility.FromJson<ConfigData>(json);
+            if (loadedData == null)
+            {
+                return new ConfigData(0, 0, 0, 0f, -15f, -15f, false);
+            }
+            if (loadedData.cameraSensitivityMultiplier <= 0f ||
+            float.IsNaN(loadedData.cameraSensitivityMultiplier) ||
+            float.IsInfinity(loadedData.cameraSensitivityMultiplier))
+            {
+                loadedData.cameraSensitivityMultiplier = 1f;
+            }
+            loadedData.cameraSensitivityMultiplier = Mathf.Clamp(loadedData.cameraSensitivityMultiplier, 0.5f, 2f);
+            success = true;
+            return loadedData;
+        }
+        catch (Exception e)
+        {
+            return new ConfigData(0, 0, 0, 0f, -15f, -15f, false);
+        }
     }
 }

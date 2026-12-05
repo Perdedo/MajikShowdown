@@ -70,6 +70,10 @@ public class PlayerUI : NetworkBehaviour
     public TMP_Dropdown resDropdown;
     public TMP_Dropdown screenModeDropdown;
     public TMP_Dropdown antiAliasingDropdown;
+    public Toggle inGameFPSToggle;
+    public Image inGameFPSToggleImage;
+    public Slider cameraSensitivitySlider;
+    public FPSTest fpsTest;
 
     [Header("Spell Customization")]
     public SpellVisualDatabase visualDatabase;
@@ -177,11 +181,26 @@ public class PlayerUI : NetworkBehaviour
         {
             SaveManager.SaveConfig(data);
         }
+        if (cameraSensitivitySlider != null)
+        {
+            cameraSensitivitySlider.minValue = 0.5f;
+            cameraSensitivitySlider.maxValue = 2f;
+        }
         ConfigUpdate();
         if (vsyncToggle != null)
         {
             vsyncToggle.onValueChanged.RemoveAllListeners();
             vsyncToggle.onValueChanged.AddListener(ChangeVsyncToggle);
+        }
+        if (inGameFPSToggle != null)
+        {
+            inGameFPSToggle.onValueChanged.RemoveAllListeners();
+            inGameFPSToggle.onValueChanged.AddListener(ChangeInGameFPSToggle);
+        }
+        if (cameraSensitivitySlider != null)
+        {
+            cameraSensitivitySlider.onValueChanged.RemoveAllListeners();
+            cameraSensitivitySlider.onValueChanged.AddListener(ChangeCameraSensitivity);
         }
         if (!AudioController.instance.musicSource.isPlaying)
         {
@@ -350,6 +369,28 @@ public class PlayerUI : NetworkBehaviour
             QualitySettings.vSyncCount = data.vsyncEnabled ? 1 : 0;
             UpdateVsyncToggleImages(data.vsyncEnabled);
         }
+        float sensitivity = Mathf.Clamp(data.cameraSensitivityMultiplier, 0.5f, 2f);
+        data.cameraSensitivityMultiplier = sensitivity;
+
+        if (inGameFPSToggle != null)
+        {
+            inGameFPSToggle.SetIsOnWithoutNotify(data.showFPS);
+            UpdateInGameFPSToggleImages(data.showFPS);
+        }
+
+        if (cameraSensitivitySlider != null)
+        {
+            cameraSensitivitySlider.minValue = 0.5f;
+            cameraSensitivitySlider.maxValue = 2f;
+            cameraSensitivitySlider.SetValueWithoutNotify(sensitivity);
+        }
+
+        if (myPlayer != null)
+        {
+            myPlayer.SetCameraSensitivityMultiplier(sensitivity);
+        }
+
+        UpdateFPSVisibility();
     }
 
     public void ChangeMasterVolume()
@@ -475,6 +516,38 @@ public class PlayerUI : NetworkBehaviour
     {
         data.antiAliasing = index;
         ApplyAntiAliasing(index);
+    }
+
+    public void UpdateInGameFPSToggleImages(bool isOn)
+    {
+        if (inGameFPSToggleImage == null) return;
+
+        inGameFPSToggleImage.gameObject.SetActive(isOn);
+        inGameFPSToggleImage.sprite = toggleConfirm;
+    }
+
+    public void ChangeInGameFPSToggle(bool isOn)
+    {
+        data.showFPS = isOn;
+        UpdateInGameFPSToggleImages(isOn);
+        UpdateFPSVisibility();
+    }
+
+    public void ChangeCameraSensitivity(float value)
+    {
+        data.cameraSensitivityMultiplier = Mathf.Clamp(value, 0.5f, 2f);
+
+        if (myPlayer != null)
+        {
+            myPlayer.SetCameraSensitivityMultiplier(data.cameraSensitivityMultiplier);
+        }
+    }
+
+    private void UpdateFPSVisibility()
+    {
+        if (fpsTest == null) return;
+
+        fpsTest.SetVisible(data != null && data.showFPS && inGame);
     }
 
     void UpdateCooldownIcon()
@@ -879,10 +952,23 @@ public class PlayerUI : NetworkBehaviour
 
     public void ActivateSpellsInventoryPage()
     {
-        if (!isLocalPlayer && network)
+        // Clear any node selection before leaving the Rune Inventory.
+        if (selectedNode != null)
         {
-            return;
+            selectedNode.SetSelectedVisual(false);
+
+            if (selectedNode.linkedDescription != null)
+            {
+                selectedNode.linkedDescription.HideAll();
+            }
+            else if (spellNodeDescription != null)
+            {
+                spellNodeDescription.HideAll();
+            }
+
+            selectedNode = null;
         }
+
         runesInventoryPageButton.GetComponent<Image>().color = Color.grey;
         runePage.SetActive(false);
 
@@ -1135,7 +1221,11 @@ public class PlayerUI : NetworkBehaviour
 
     public void LeaveGameButton()
     {
-        if(network)
+        if (AudioController.instance != null)
+        {
+            AudioController.instance.PlayMusic(MusicType.Menu);
+        }
+        if (network)
         {
             if(isServer)
             {
@@ -1182,6 +1272,7 @@ public class PlayerUI : NetworkBehaviour
         crosshair.SetActive(true);
         myPlayer.rotateCamera = true;
         inGame = true;
+        UpdateFPSVisibility();
     }
 
     public void EnableUICursor()
@@ -1191,6 +1282,7 @@ public class PlayerUI : NetworkBehaviour
         crosshair.SetActive(false);
         myPlayer.rotateCamera = false;
         inGame = false;
+        UpdateFPSVisibility();
     }
 
     public void TriggerSpellSelection(List<Spell> spells, Action<Spell> callback)

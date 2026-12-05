@@ -27,6 +27,7 @@ public class Player : Character
     public float CameraClampHighAngle = 80;
     public float CameraClampLowAngle = -70;
     public CameraSensitivity cameraSensitivity = new CameraSensitivity { vertical = 50, horizontal = 50 };
+    [HideInInspector] public float cameraSensitivityMultiplier = 1f;
     [HideInInspector]public bool rotateCamera = true;
     CameraRotation cameraRotation;
     [Header("Anchors")]
@@ -616,11 +617,17 @@ public class Player : Character
         lookInput = context.ReadValue<Vector2>();
         
     }
+
+    public void SetCameraSensitivityMultiplier(float multiplier)
+    {
+        cameraSensitivityMultiplier = Mathf.Clamp(multiplier, 0.5f, 2f);
+    }
+
     void RotateCamera()
     {
-        cameraRotation.x -= lookInput.y * cameraSensitivity.vertical * 0.01f;
+        cameraRotation.x -= lookInput.y * cameraSensitivity.vertical * cameraSensitivityMultiplier * 0.01f;
         cameraRotation.x = Mathf.Clamp(cameraRotation.x, CameraClampLowAngle, CameraClampHighAngle);
-        cameraRotation.y += lookInput.x * cameraSensitivity.horizontal * 0.01f;
+        cameraRotation.y += lookInput.x * cameraSensitivity.horizontal * cameraSensitivityMultiplier * 0.01f;
         lookAnchor.localRotation = Quaternion.Euler(cameraRotation.x, cameraRotation.y, 0);
         //transform.localRotation = Quaternion.Euler(0, cameraRotation.y, 0);
         //lookAnchor.Rotate(Vector3.right, -lookInput.y * cameraSensitivity* Time.deltaTime);

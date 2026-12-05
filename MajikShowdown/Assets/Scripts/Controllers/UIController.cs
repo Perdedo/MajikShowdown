@@ -19,6 +19,9 @@ public class UIController : MonoBehaviour
     [Header("Game Title")]
     public GameObject gameTitle;
 
+    [Header("Steam Error Panel")]
+    public GameObject steamUnavailablePanel;
+
     [Header("Menu Buttons")]
     public GameObject menuHostGameButton;
     public GameObject menuJoinGameButton;
@@ -75,6 +78,9 @@ public class UIController : MonoBehaviour
     public TMP_Dropdown resDropdown;
     public TMP_Dropdown screenModeDropdown;
     public TMP_Dropdown antiAliasingDropdown;
+    public Toggle inGameFPSToggle;
+    public Image inGameFPSToggleImage;
+    public Slider cameraSensitivitySlider;
 
     [Header("Credits Panel Objects")]
     public GameObject creditsScrollView;
@@ -140,17 +146,33 @@ public class UIController : MonoBehaviour
             data = new ConfigData(0, 0, 0f, -15f, -15f, false);
             SaveManager.SaveConfig();
         }*/
-        loaded = true;
+        loaded = false;
         data = SaveManager.LoadConfig(ref loaded);
-        if(!loaded)
+        if (!loaded)
         {
             SaveManager.SaveConfig(data);
+        }
+        if (cameraSensitivitySlider != null)
+        {
+            cameraSensitivitySlider.minValue = 0.5f;
+            cameraSensitivitySlider.maxValue = 2f;
         }
         ConfigUpdate();
         if (vsyncToggle != null)
         {
             vsyncToggle.onValueChanged.RemoveAllListeners();
             vsyncToggle.onValueChanged.AddListener(ChangeVsyncToggle);
+        }
+        if (inGameFPSToggle != null)
+        {
+            inGameFPSToggle.onValueChanged.RemoveAllListeners();
+            inGameFPSToggle.onValueChanged.AddListener(ChangeInGameFPSToggle);
+        }
+
+        if (cameraSensitivitySlider != null)
+        {
+            cameraSensitivitySlider.onValueChanged.RemoveAllListeners();
+            cameraSensitivitySlider.onValueChanged.AddListener(ChangeCameraSensitivity);
         }
         if (!AudioController.instance.musicSource.isPlaying)
         {
@@ -185,6 +207,10 @@ public class UIController : MonoBehaviour
         if (gameTitle != null)
         {
             gameTitle.SetActive(true);
+        }
+        if (steamUnavailablePanel != null)
+        {
+            steamUnavailablePanel.SetActive(false);
         }
         if (menuHostGameButton != null)
         {
@@ -341,21 +367,23 @@ public class UIController : MonoBehaviour
 
     private void OnPanelClosed(GameObject panel)
     {
-        if (SceneManager.GetActiveScene().name == "Menu")
+        string sceneName = SceneManager.GetActiveScene().name;
+
+        if (sceneName == "Menu")
         {
-            IsMenuObjectsVisible(true);
             if (panel == menuOptionsPanel)
             {
                 SaveManager.SaveConfig(data);
             }
+            IsMenuObjectsVisible(true);
         }
-        else if (SceneManager.GetActiveScene().name == "Room")
+        else if (sceneName == "Room")
         {
-            IsRoomObjectsVisible(true);
             if (panel == optionsPanel)
             {
                 SaveManager.SaveConfig(data);
             }
+            IsRoomObjectsVisible(true);
         }
     }
 
@@ -366,14 +394,14 @@ public class UIController : MonoBehaviour
 
     public void IsMenuObjectsVisible(bool state)
     {
-        gameTitle.SetActive(state);
-        menuHostGameButton.SetActive(state);
-        menuJoinGameButton.SetActive(state);
-        menuOptionsButton.SetActive(state);
-        menuCreditsButton.SetActive(state);
-        menuTutorialButton.SetActive(state);
-        menuFeaturesButton.SetActive(state);
-        menuQuitGameButton.SetActive(state);
+        if (gameTitle != null) gameTitle.SetActive(state);
+        if (menuHostGameButton != null) menuHostGameButton.SetActive(state);
+        if (menuJoinGameButton != null) menuJoinGameButton.SetActive(state);
+        if (menuOptionsButton != null) menuOptionsButton.SetActive(state);
+        if (menuCreditsButton != null) menuCreditsButton.SetActive(state);
+        if (menuTutorialButton != null) menuTutorialButton.SetActive(state);
+        if (menuFeaturesButton != null) menuFeaturesButton.SetActive(state);
+        if (menuQuitGameButton != null) menuQuitGameButton.SetActive(state);
     }
 
     public bool roomObjectsVisible;
@@ -515,6 +543,25 @@ public class UIController : MonoBehaviour
         UpdateVsyncToggleImages(isOn);
     }
 
+    public void UpdateInGameFPSToggleImages(bool isOn)
+    {
+        if (inGameFPSToggleImage == null) return;
+
+        inGameFPSToggleImage.gameObject.SetActive(isOn);
+        inGameFPSToggleImage.sprite = toggleConfirm;
+    }
+
+    public void ChangeInGameFPSToggle(bool isOn)
+    {
+        data.showFPS = isOn;
+        UpdateInGameFPSToggleImages(isOn);
+    }
+
+    public void ChangeCameraSensitivity(float value)
+    {
+        data.cameraSensitivityMultiplier = Mathf.Clamp(value, 0.5f, 2f);
+    }
+
     public void ConfigUpdate()
     {
         if (resDropdown != null)
@@ -551,6 +598,17 @@ public class UIController : MonoBehaviour
             QualitySettings.vSyncCount = data.vsyncEnabled ? 1 : 0;
             UpdateVsyncToggleImages(data.vsyncEnabled);
         }
+        if (inGameFPSToggle != null)
+        {
+            inGameFPSToggle.SetIsOnWithoutNotify(data.showFPS);
+            UpdateInGameFPSToggleImages(data.showFPS);
+        }
+        if (cameraSensitivitySlider != null)
+        {
+            cameraSensitivitySlider.minValue = 0.5f;
+            cameraSensitivitySlider.maxValue = 2f;
+            cameraSensitivitySlider.SetValueWithoutNotify(data.cameraSensitivityMultiplier);
+        }
     }
 
     public void StartGame()
@@ -560,6 +618,12 @@ public class UIController : MonoBehaviour
 
     public void CreateRoom()
     {
+        if (!SteamManager.Initialized)
+        {
+            ShowSteamUnavailableMessage();
+            return;
+        }
+        if (SteamLobby.instance == null) return;
         SteamLobby.instance.HostLobby();
     }
 
@@ -725,6 +789,22 @@ public class UIController : MonoBehaviour
     {
         data.antiAliasing = index;
         ApplyAntiAliasing(index);
+    }
+
+    public void ShowSteamUnavailableMessage()
+    {
+        if (steamUnavailablePanel != null)
+        {
+            steamUnavailablePanel.SetActive(true);
+        }
+    }
+
+    public void CloseSteamUnavailableMessage()
+    {
+        if (steamUnavailablePanel != null)
+        {
+            steamUnavailablePanel.SetActive(false);
+        }
     }
 
     /* public void OpenEditSpellHUD(Spell spell)

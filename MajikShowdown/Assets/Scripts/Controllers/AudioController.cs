@@ -1,14 +1,22 @@
-using UnityEngine.Serialization;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.Serialization;
 
 public enum PlayerSFXType
 {
     TakeDamage,
     WalkSand,
     WalkStone
+}
+
+public enum MusicType
+{
+    Menu,
+    Intermission,
+    Round
 }
 
 [Serializable]
@@ -42,7 +50,12 @@ public class AudioController : MonoBehaviour
     public static AudioController instance;
     public AudioMixer mixer;
     public AudioSource musicSource, sfxSource;
+    [Header("Music")]
     public AudioClip menuMusic;
+    public AudioClip intermissionMusic;
+    public AudioClip roundMusic;
+    [Range(0.1f, 5f)]
+    [SerializeField] private float musicFadeDuration = 1f;
 
     [Header("Spell SFX")]
     public List<SpellSFXElementEntry> spellSFX = new List<SpellSFXElementEntry>();
@@ -67,6 +80,10 @@ public class AudioController : MonoBehaviour
     private int lastDamageIndex = -1;
     private int lastSandIndex = -1;
     private int lastStoneIndex = -1;
+    private Coroutine musicTransition;
+    private MusicType currentMusicType;
+    private bool hasCurrentMusic;
+    private float musicBaseVolume = 1f;
 
     private void Awake()
     {
@@ -74,6 +91,10 @@ public class AudioController : MonoBehaviour
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
+
+            if (musicSource != null)
+                musicBaseVolume = musicSource.volume;
+
             PreloadSpellSFX();
             PreloadPlayerSFX();
         }
@@ -127,15 +148,102 @@ public class AudioController : MonoBehaviour
         mixer.SetFloat("SFXVol", vol + sfxVolumeBoostDb);
     }
 
+
     public void StartMusic()
     {
-        if (!musicSource.isPlaying)
+        PlayMusic(MusicType.Menu);
+    }
+
+    public void PlayMusic(MusicType type)
+    {
+        if (musicSource == null) return;
+
+        AudioClip requestedClip = null;
+
+        switch (type)
         {
-            musicSource.clip = menuMusic;
+            case MusicType.Menu:
+                requestedClip = menuMusic;
+                break;
+
+            case MusicType.Intermission:
+                requestedClip = intermissionMusic;
+                break;
+
+            case MusicType.Round:
+                requestedClip = roundMusic;
+                break;
+        }
+
+        if (requestedClip == null)
+        {
+            Debug.LogWarning($"[AudioController] No music assigned for {type}.");
+            return;
+        }
+
+        if (hasCurrentMusic && currentMusicType == type && musicSource.clip == requestedClip && musicSource.isPlaying && musicTransition == null)
+            return;
+
+        if (musicTransition != null)
+            StopCoroutine(musicTransition);
+
+        musicTransition = StartCoroutine(ChangeMusicRoutine(requestedClip, type));
+    }
+
+    private IEnumerator ChangeMusicRoutine(AudioClip newClip, MusicType type)
+    {
+        if (musicSource.clip != newClip)
+        {
+            if (musicSource.isPlaying)
+                yield return FadeMusicVolume(0f);
+
+            musicSource.Stop();
+            musicSource.clip = newClip;
             musicSource.loop = true;
+            musicSource.volume = 0f;
+
+            currentMusicType = type;
+            hasCurrentMusic = true;
+
             musicSource.Play();
         }
+        else
+        {
+            currentMusicType = type;
+            hasCurrentMusic = true;
+        }
+
+        yield return FadeMusicVolume(musicBaseVolume);
+
+        musicSource.volume = musicBaseVolume;
+        musicTransition = null;
     }
+
+    private IEnumerator FadeMusicVolume(float targetVolume)
+    {
+        float startVolume = musicSource.volume;
+        float elapsed = 0f;
+
+        if (musicFadeDuration <= 0f)
+        {
+            musicSource.volume = targetVolume;
+            yield break;
+        }
+
+        while (elapsed < musicFadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / musicFadeDuration);
+
+            musicSource.volume = Mathf.Lerp(startVolume, targetVolume, progress);
+
+            yield return null;
+        }
+
+        musicSource.volume = targetVolume;
+    }
+
 
     private SpellSFXElementEntry GetSpellSFXEntry(Elements element)
     {
