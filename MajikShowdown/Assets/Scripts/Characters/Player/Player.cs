@@ -90,6 +90,7 @@ public class Player : Character
     public List<AllyCardUI> myCards = new List<AllyCardUI>();
 
     public GameObject footstepDust;
+    public ParticleSystem jumpDust;
     //public PlayerData data;
 
     [Serializable]
@@ -352,6 +353,7 @@ public class Player : Character
             animator.ResetTrigger("Jump");
             animator.SetTrigger("Jump");
             footstepDust.SetActive(false);
+            jumpDust.Play();
         }
     }
 
@@ -368,6 +370,7 @@ public class Player : Character
             animator.ResetTrigger("Jump");
             animator.SetTrigger("Land");
             footstepDust.SetActive(true);
+            jumpDust.Play();
         }
     }
 
@@ -410,6 +413,10 @@ public class Player : Character
             animator.ResetTrigger("Dash");
             animator.SetTrigger("Dash");
             footstepDust.SetActive(false);
+            if(CvState == CharVerticalState.grounded)
+            {
+                jumpDust.Play();
+            }
         }
     }
 
@@ -450,17 +457,31 @@ public class Player : Character
     [ClientRpc]
     public void RPCAnimTrigger(string trigger)
     {
-        if(trigger == "Land")
+        if (trigger == "Land")
         {
             animator.ResetTrigger("InAir");
-            animator.ResetTrigger("Jump"); 
+            animator.ResetTrigger("Jump");
             footstepDust.SetActive(true);
+            jumpDust.Play();
         }
-        else if (trigger == "Jump" || trigger == "Dash" || trigger == "InAir")
+        else if (trigger == "Jump")
+        {
+            footstepDust.SetActive(false);
+            jumpDust.Play();
+        }
+        else if (trigger == "Dash")
+        {
+            footstepDust.SetActive(false);
+            if (CvState == CharVerticalState.grounded)
+            {
+                jumpDust.Play();
+            }
+        }
+        else if (trigger == "InAir")
         {
             footstepDust.SetActive(false);
         }
-            animator.ResetTrigger(trigger);
+        animator.ResetTrigger(trigger);
         animator.SetTrigger(trigger);
     }
 
