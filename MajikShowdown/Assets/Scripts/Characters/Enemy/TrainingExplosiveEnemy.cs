@@ -27,6 +27,7 @@ public class TrainingExplosiveEnemy : ExplosiveEnemy
         moving = false;
         jumpForce = baseJumpForce;
         repositioning = false;
+        deathDelay = 0;
     }
     public override void EnemyUpdate()
     {

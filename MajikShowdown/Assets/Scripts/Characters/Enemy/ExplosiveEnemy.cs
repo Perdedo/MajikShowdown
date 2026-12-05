@@ -12,6 +12,7 @@ public class ExplosiveEnemy : Enemy
     protected Timer leapTimer = new Timer(false);
     public float leapTime = 0.8f, leapSpeed = 50, leapForce = 2f, baseJumpForce = 5f;
     public override bool IsMoving => base.IsMoving && CvState == CharVerticalState.grounded;
+    protected float deathDelay = 0;
     public override void Initialize(float HealthMultiplier)
     {
         base.Initialize(HealthMultiplier);
@@ -19,6 +20,7 @@ public class ExplosiveEnemy : Enemy
         leapTimer.Paused = true;
         leapTimer.SetTimer(0);
         jumpForce = baseJumpForce;
+        deathDelay = 0;
     }
     protected override void AttackPlayer()
     {
@@ -28,6 +30,7 @@ public class ExplosiveEnemy : Enemy
     void Explode()
     {
         exploded = true;
+        deathDelay = 0;
         PlayBreakerAttackFinishSFX();
         GameObject inst = Instantiate(explosionVFX, transform.position, Quaternion.identity);
         if(DamageHandler.network)
@@ -61,32 +64,40 @@ public class ExplosiveEnemy : Enemy
     public override void DyingUpdate()
     {
         transparency = 1;
-        if (GameManager.Instance.hordeController != null)
+        foreach (Material mat in mesh.materials)
         {
-            if (isServer)
+            mat.SetFloat("_Alpha_Threshold", transparency);
+        }
+        deathDelay = Mathf.Clamp(deathDelay + Time.deltaTime, 0f, 1f);
+        if(deathDelay >= 1)
+        {
+            if (GameManager.Instance.hordeController != null)
             {
-                GameManager.Instance.hordeController.enemies.Remove(this);
-                GameManager.Instance.hordeController.UpdateEnemyText(GameManager.Instance.hordeController.enemies.Count);
-                if (!GameManager.Instance.hordeController.inHordeTime)
+                if (isServer)
                 {
-                    GameManager.Instance.hordeController.CheckEnemyCount();
+                    GameManager.Instance.hordeController.enemies.Remove(this);
+                    GameManager.Instance.hordeController.UpdateEnemyText(GameManager.Instance.hordeController.enemies.Count);
+                    if (!GameManager.Instance.hordeController.inHordeTime)
+                    {
+                        GameManager.Instance.hordeController.CheckEnemyCount();
+                    }
+                    GameManager.Instance.hordeController.usedEnemiesByType[DamageHandler.enemyIndex].Remove(this);
+                    GameManager.Instance.hordeController.UsedEnemies.Remove(this);
+                    UpdateIdWrapper(-1);
+                    GameManager.Instance.hordeController.UpdateEnemyActiveID();
                 }
-                GameManager.Instance.hordeController.usedEnemiesByType[DamageHandler.enemyIndex].Remove(this);
-                GameManager.Instance.hordeController.UsedEnemies.Remove(this);
-                UpdateIdWrapper(-1);
-                GameManager.Instance.hordeController.UpdateEnemyActiveID();
+                GameManager.Instance.hordeController.DyingEnemies.Remove(this);
             }
-            GameManager.Instance.hordeController.DyingEnemies.Remove(this);
+            else if (GameManager.Instance.trainingController != null)
+            {
+                GameManager.Instance.trainingController.usedEnemiesByType[DamageHandler.enemyIndex].Remove(this);
+                GameManager.Instance.trainingController.UsedEnemies.Remove(this);
+                UpdateIdWrapper(-1);
+                GameManager.Instance.trainingController.UpdateEnemyActiveID();
+                GameManager.Instance.trainingController.DyingEnemies.Remove(this);
+            }
+            gameObject.SetActive(false);
         }
-        else if (GameManager.Instance.trainingController != null)
-        {
-            GameManager.Instance.trainingController.usedEnemiesByType[DamageHandler.enemyIndex].Remove(this);
-            GameManager.Instance.trainingController.UsedEnemies.Remove(this);
-            UpdateIdWrapper(-1);
-            GameManager.Instance.trainingController.UpdateEnemyActiveID();
-            GameManager.Instance.trainingController.DyingEnemies.Remove(this);
-        }
-        gameObject.SetActive(false);
     }
 
     public override void EnemyUpdate()
