@@ -152,6 +152,7 @@ public class CharacterDamageHandler : NetworkBehaviour
         {
             if(gameCharacter != null)
             {
+                ((Enemy)gameCharacter).soundController.PlayDeathSound();
                 ((Enemy)gameCharacter).transparency = 0;
             }
             GameManager.Instance.hordeController.DyingEnemies.Add((Enemy)gameCharacter);
