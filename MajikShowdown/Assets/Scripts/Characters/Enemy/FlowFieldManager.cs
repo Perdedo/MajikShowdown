@@ -179,7 +179,7 @@ public class FlowFieldManager : MonoBehaviour
 #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
-        if (flowField != null)
+        if (flowField != null && Application.isPlaying)
         {
             foreach (var v in flowField.field)
             {
@@ -626,21 +626,21 @@ public struct GenerateDirectionJob : IJobParallelFor
                 mult = math.max(mult, 1);
             }
             transitionCost *= mult;
-            float neighborTrueCost = neighborCell.bestCost + transitionCost;
+            //float neighborTrueCost = neighborCell.bestCost + transitionCost;
 
             if (neighborCell.bestCost > c.bestCost)
             {
                 continue;
             }
-            dirSum += cellNeighborsDir[i] * (1 + c.bestCost - neighborTrueCost);
-            if (lowest == -1 || neighborTrueCost < lowestCost)
+            dirSum += cellNeighborsDir[i] * (1 + c.bestCost - neighborCell.bestCost);
+            if (lowest == -1 || neighborCell.bestCost < lowestCost)
             {
                 lowest = cellNeighbors[i];
                 lowestDir = cellNeighborsDir[i];
                 bestDot = math.dot(dirToDestiny, cellNeighborsDir[i]);
-                lowestCost = neighborTrueCost;
+                lowestCost = neighborCell.bestCost;
             }
-            else if (neighborTrueCost == lowestCost)
+            else if (neighborCell.bestCost == lowestCost)
             {
                 float dot = math.dot(dirToDestiny, cellNeighborsDir[i]);
                 if (dot > bestDot)
@@ -648,7 +648,7 @@ public struct GenerateDirectionJob : IJobParallelFor
                     lowest = cellNeighbors[i];
                     lowestDir = cellNeighborsDir[i];
                     bestDot = dot;
-                    lowestCost = neighborTrueCost;
+                    lowestCost = neighborCell.bestCost;
                 }
             }
         }
