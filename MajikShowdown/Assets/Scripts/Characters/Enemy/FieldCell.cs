@@ -18,6 +18,7 @@ public class FieldCell
     public int firstNeighbor, lastNeighbor;
     public List<NeighborContext> Neighbors;
     public List<Enemy.IdWrapper> ContainedEnemies = new List<Enemy.IdWrapper>();
+    public bool isBorderCell = false;
 
     //public float angle;
     public FieldCell(Vector3 position, Vector3 normal, Vector2Int gridPosition, int layerIndex, int id/*, float angle*/)

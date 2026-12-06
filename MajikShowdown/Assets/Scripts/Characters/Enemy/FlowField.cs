@@ -285,6 +285,7 @@ public class FlowField
                         {
                             continue;
                         }
+                        c.isBorderCell = true;
                         if (Cpos.y < Cellpos.y + manager.MaxJumpHeight)
                         {
                             Vector3 Ndir = CellDistance(cell, c).normalized;

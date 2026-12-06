@@ -1830,6 +1830,7 @@ public struct CellJobData
     public float bestCost;
     public float baseCost;
     public int TargetID;
+    public bool isBorderCell;
     //public int ID;
 }
 

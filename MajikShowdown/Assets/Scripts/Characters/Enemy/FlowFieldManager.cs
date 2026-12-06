@@ -52,6 +52,9 @@ public class FlowFieldManager : MonoBehaviour
     public bool ShowDirections = true;
     public bool ShowTargetPos = true;
     public bool ShowIntegration = false;
+    public bool ShowBaseCosts = false;
+    public bool ShowErrors = true;
+    public bool ShowBorderCells = false;
 
     [HideInInspector] public NativeArray<CellJobData> cellJobDatas;
     [HideInInspector] public NativeArray<int> CellNeighborID;
@@ -179,7 +182,7 @@ public class FlowFieldManager : MonoBehaviour
 #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
-        if (flowField != null && Application.isPlaying)
+        if (flowField != null && Application.isPlaying && ShowErrors)
         {
             foreach (var v in flowField.field)
             {
@@ -198,6 +201,30 @@ public class FlowFieldManager : MonoBehaviour
                             Gizmos.color = Color.green;
                         }*/
                         Gizmos.color = Color.red;
+                        Gizmos.DrawCube(cell.position, Vector3.one * CellSize * 0.9f);
+                    }
+                }
+            }
+        }
+        if (flowField != null && Application.isPlaying && ShowBorderCells)
+        {
+            foreach (var v in flowField.field)
+            {
+                foreach (FieldCell cell in v.Value.Layers)
+                {
+                    if (cell != null && cell.isBorderCell)
+                    {
+
+                        /*if (math.all(cellJobDatas[cell.ID].Direction == float3.zero) && cellJobDatas[cell.ID].bestCost != 0)
+                        {
+                            Gizmos.color = Color.red;
+                            //Debug.Log(cell.BestCost);
+                        }
+                        else
+                        {
+                            Gizmos.color = Color.green;
+                        }*/
+                        Gizmos.color = Color.yellow;
                         Gizmos.DrawCube(cell.position, Vector3.one * CellSize * 0.9f);
                     }
                 }
@@ -236,8 +263,23 @@ public class FlowFieldManager : MonoBehaviour
                     if (cell != null && (cell.position - Camera.current.transform.position).sqrMagnitude < maxSqrRenderDistance / 10)
                     {
 
-                        Gizmos.color = Color.Lerp(Color.red, Color.green, 1 - (cellJobDatas[cell.ID].bestCost / 100));
+                        //Gizmos.color = Color.Lerp(Color.red, Color.green, 1 - (cellJobDatas[cell.ID].bestCost / 100));
                         Handles.Label(cell.position, cellJobDatas[cell.ID].bestCost.ToString("F1"));
+                    }
+                }
+            }
+        }
+        if (flowField != null && ShowBaseCosts)
+        {
+            foreach (var v in flowField.field)
+            {
+                foreach (FieldCell cell in v.Value.Layers)
+                {
+                    if (cell != null && (cell.position - Camera.current.transform.position).sqrMagnitude < maxSqrRenderDistance / 10)
+                    {
+
+                        //Gizmos.color = Color.Lerp(Color.red, Color.green, 1 - (cellJobDatas[cell.ID].bestCost / 100));
+                        Handles.Label(cell.position, cellJobDatas[cell.ID].baseCost.ToString("F1"));
                     }
                 }
             }
@@ -283,7 +325,7 @@ public class FlowFieldManager : MonoBehaviour
                                 Gizmos.color = Color.orange;
                                 break;
                             case FieldCell.NeighborContext.Context.Upper:
-                                Gizmos.color = Color.red;
+                                Gizmos.color = Color.darkRed;
                                 break;
                             case FieldCell.NeighborContext.Context.Lower:
                                 Gizmos.color = Color.purple;
@@ -345,29 +387,29 @@ public class FlowFieldManager : MonoBehaviour
         cellJobDatas = new NativeArray<CellJobData>(flowField.allCells.Count, Allocator.Persistent);
         for (int i = 0; i < cellJobDatas.Length; i++)
         {
-            int neighborCount = flowField.allCells[i].lastNeighbor - flowField.allCells[i].firstNeighbor + 1;
-            float baseC = 1;
-            if (neighborCount < 8)
+            FieldCell cell = flowField.allCells[i];
+            if(cell.Neighbors.Count < 8)
             {
-                baseC = BorderCellWeight;
+                cell.isBorderCell = true;
             }
-            else
+            if (!cell.isBorderCell)
             {
-                foreach (FieldCell.NeighborContext n in flowField.allCells[i].Neighbors)
+                foreach (FieldCell.NeighborContext n in cell.Neighbors)
                 {
                     if (n.context == FieldCell.NeighborContext.Context.Lower || n.context == FieldCell.NeighborContext.Context.ABitLower)
                     {
-                        baseC = BorderCellWeight;
+                        cell.isBorderCell = true;
                         break;
                     }
                 }
             }
             cellJobDatas[i] = new CellJobData()
             {
-                firstNeighbor = flowField.allCells[i].firstNeighbor,
-                lastNeighbor = flowField.allCells[i].lastNeighbor,
-                Position = flowField.allCells[i].position,
-                baseCost = baseC,
+                firstNeighbor = cell.firstNeighbor,
+                lastNeighbor = cell.lastNeighbor,
+                Position = cell.position,
+                baseCost = 1,
+                isBorderCell = cell.isBorderCell,
                 bestCost = float.MaxValue,
                 TargetID = -1,
                 generation = 0
@@ -527,6 +569,7 @@ public struct GenerateIntegrationJob : IJob
                 {
                     neighborCell.baseCost = borderCellWeight;
                 }*/
+                neighborCell.baseCost = neighborCell.isBorderCell ? borderCellWeight : 1f;
                 if (neighborCell.generation != currentGeneration)
                 {
                     neighborCell.generation = currentGeneration;
