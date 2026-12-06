@@ -15,7 +15,7 @@ public class FlowField
     [SerializeField] List<float3> neighborsDir = new List<float3>();
     public Vector2Int fieldSize;
     public float cellSize = 1f;
-    public float maxStepOffset = 1f;
+    public float maxStepOffset = 0.9f;
     public FieldCell DestinationCell;
     public List<FieldCell> DestinationCells;
     public bool DiagonalNeighbors = true;
