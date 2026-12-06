@@ -154,8 +154,12 @@ public class CharacterDamageHandler : NetworkBehaviour
             {
                 ((Enemy)gameCharacter).soundController.PlayDeathSound();
                 ((Enemy)gameCharacter).transparency = 0;
+                GameManager.Instance.hordeController.DyingEnemies.Add((Enemy)gameCharacter);
             }
-            GameManager.Instance.hordeController.DyingEnemies.Add((Enemy)gameCharacter);
+            else
+            {
+                gameObject.SetActive(false);
+            }
         }
         //this.gameObject.SetActive(false);
     }
