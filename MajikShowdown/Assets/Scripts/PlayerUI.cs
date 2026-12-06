@@ -1262,6 +1262,11 @@ public class PlayerUI : NetworkBehaviour
     [TargetRpc]
     public void ClientLeaveGame(NetworkConnection target)
     {
+        if (AudioController.instance != null)
+        {
+            AudioController.instance.PlayMusic(MusicType.Menu);
+        }
+
         SteamLobby.instance.LeaveLobby();
     }
 
