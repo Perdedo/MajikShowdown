@@ -255,6 +255,11 @@ public class FlowField
 
                             if (Cpos.y < Cellpos.y - maxStepOffset)
                             {
+                                bool isObstructed = Physics.Raycast(c.position + Vector3.up * 0.1f, Vector3.up, cell.position.y - c.position.y + 0.2f, manager.ObstructionLayer);
+                                if (isObstructed)
+                                {
+                                    continue;
+                                }
                                 if (Cpos.y < Cellpos.y - manager.MaxJumpHeight)
                                 {
                                     Vector3 Ndir = CellDistance(cell, c).normalized;
