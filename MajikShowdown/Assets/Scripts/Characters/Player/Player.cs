@@ -5,7 +5,9 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using Unity.Mathematics;
+#if UNITY_EDITOR
 using Unity.VectorGraphics.Editor;
+#endif
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
