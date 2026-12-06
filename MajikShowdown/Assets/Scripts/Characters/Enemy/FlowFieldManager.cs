@@ -179,6 +179,30 @@ public class FlowFieldManager : MonoBehaviour
 #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
+        if (flowField != null)
+        {
+            foreach (var v in flowField.field)
+            {
+                foreach (FieldCell cell in v.Value.Layers)
+                {
+                    if (cell != null && math.all(cellJobDatas[cell.ID].Direction == float3.zero) && cellJobDatas[cell.ID].bestCost != 0 )
+                    {
+
+                        /*if (math.all(cellJobDatas[cell.ID].Direction == float3.zero) && cellJobDatas[cell.ID].bestCost != 0)
+                        {
+                            Gizmos.color = Color.red;
+                            //Debug.Log(cell.BestCost);
+                        }
+                        else
+                        {
+                            Gizmos.color = Color.green;
+                        }*/
+                        Gizmos.color = Color.red;
+                        Gizmos.DrawCube(cell.position, Vector3.one * CellSize * 0.9f);
+                    }
+                }
+            }
+        }
         if (flowField != null && ShowCells)
         {
             foreach (var v in flowField.field)
@@ -604,7 +628,7 @@ public struct GenerateDirectionJob : IJobParallelFor
             transitionCost *= mult;
             float neighborTrueCost = neighborCell.bestCost + transitionCost;
 
-            if (neighborTrueCost > c.bestCost)
+            if (neighborCell.bestCost > c.bestCost)
             {
                 continue;
             }
