@@ -63,7 +63,7 @@ public class HordeController : NetworkBehaviour
     {
         xray.SetActive(false);
         hordeIndex = 0;
-        clientEnemies = new Enemy[maxEnemyCount];
+        clientEnemies = new Enemy[maxEnemyCount * baseEnemyChances.Count];
         GameManager.Instance.hordeController = this;
         for (int i = 0; i < Directions.Length; i++)
         {
