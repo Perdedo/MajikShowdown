@@ -658,21 +658,21 @@ public class FlowField
             }
         }
     }
-    static readonly Vector2Int[] Directions =
+    public static readonly Vector2Int[] Directions =
 {
     new Vector2Int(1,0),
     new Vector2Int(-1,0),
     new Vector2Int(0,1),
     new Vector2Int(0,-1)
 };
-    static readonly Vector2Int[] diagonalDirections =
+    public static readonly Vector2Int[] diagonalDirections =
     {
     new Vector2Int(1,1),
     new Vector2Int(-1,-1),
     new Vector2Int(-1,1),
     new Vector2Int(1,-1)
     };
-    static readonly Vector2Int[] allDirections =
+    public static readonly Vector2Int[] allDirections =
     {
     new Vector2Int(1,0),
     new Vector2Int(-1,0),

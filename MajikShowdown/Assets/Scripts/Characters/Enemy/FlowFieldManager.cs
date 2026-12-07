@@ -359,14 +359,29 @@ public class FlowFieldManager : MonoBehaviour
     //public Vector2Int cellpos;
     public FieldCell WorldToGridPosition(Vector3 worldPosition, bool ToLowestLayer = true)
     {
+        List<FieldCell> cells = new List<FieldCell>();
         Vector3 localPos = worldPosition - transform.position + Offset;
         Vector2Int v = new Vector2Int(Mathf.FloorToInt(localPos.x / CellSize), Mathf.FloorToInt(localPos.z / CellSize));
-        FieldCell closest = null;
-        CellColumn col = flowField.GetColumn(v);
-        if (col == null) return null;
-        foreach (FieldCell c in col.Layers)
+        foreach (Vector2Int k in FlowField.allDirections)
         {
-            if (closest == null || Mathf.Abs(c.position.y - worldPosition.y) < Mathf.Abs(closest.position.y - worldPosition.y))
+            Vector2Int adjustedPos = v + k;
+            CellColumn col = flowField.GetColumn(adjustedPos);
+            if (col != null)
+            {
+                cells.AddRange(col.Layers);
+            }
+        }
+        FieldCell closest = null;
+        CellColumn column = flowField.GetColumn(v);
+        if (column != null)
+        {
+            cells.AddRange(column.Layers);
+        }
+        /*CellColumn col = flowField.GetColumn(v);
+        if (col == null) return null;*/
+        foreach (FieldCell c in cells)
+        {
+            if (closest == null || Vector3.Distance(c.position, worldPosition) < Vector3.Distance(closest.position, worldPosition))
             {
                 if (!ToLowestLayer || c.position.y <= worldPosition.y)
                 {
